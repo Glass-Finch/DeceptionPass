@@ -52,7 +52,9 @@ describe('red-team: container forensics', () => {
     for (const blob of [single, dual]) expect(/sp:v2|DPDUAL|receipt|stamps|caseworker|notes/.test(Buffer.from(blob).toString('latin1'))).toBe(false);
   });
   it('the strength field cannot be told from noise: every possible first byte is valid', () => {
-    for (let b = 0; b < 256; b++) { const x = noise.slice(0, 16); x[0] = b; expect(KDF_LADDER).toContain(kdfOf(x)); }
+    const seen = [0, 0, 0];
+    for (let i = 0; i < 3000; i++) { const x = crypto.getRandomValues(new Uint8Array(16)); const k = kdfOf(x); expect(KDF_LADDER).toContain(k); seen[KDF_LADDER.indexOf(k)]++; }
+    for (const n of seen) expect(n).toBeGreaterThan(850);   // each third, give or take: nothing to tell a real salt from noise
     expect(kdfOf(single)).toEqual(K);
   });
   it('which slot a vault lands in is a coin flip', async () => {
@@ -137,6 +139,16 @@ describe('container: ordinary use', () => {
     expect((await unlock<S>(re, 'a brand new phrase entirely', o)).state.notes.length).toBe(200);
     await expect(unlock(re, A, o)).rejects.toThrow();
     expect((await unlock<S>(re, B, o)).state.notes.length).toBe(5);
+  });
+  it('a header or slot lifted from another container, or moved to the other position, does not open', async () => {
+    const other = (await createContainer([{ pass: A, state: small }], K, o)).blob;
+    const a = await unlock<S>(single, A, o);
+    const spliced = other.slice(); spliced.set(single.subarray(16, 136), 16); spliced.set(single.subarray(136), 136);   // single's headers and slots under other's salt
+    await expect(unlock(spliced, A, o)).rejects.toThrow();
+    const swapped = single.slice(); swapped.set(single.subarray(16, 76), 76); swapped.set(single.subarray(76, 136), 16);
+    swapped.set(single.subarray(136, 136 + SLOT), 136 + SLOT); swapped.set(single.subarray(136 + SLOT), 136);
+    await expect(unlock(swapped, A, o)).rejects.toThrow();
+    expect(a.state.notes[0]).toBe('one receipt');
   });
   it('says so when a vault is full instead of corrupting it', async () => {
     const u = await unlock<S>(single, A, o);

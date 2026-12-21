@@ -6,11 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'none'; connect-src 'self' http://localhost:* http://127.0.0.1:* https:; img-src 'self' data:; object-src 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Scratchpad</title>
-<link rel="stylesheet" href="./src/ui/style.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scratchpad">
+<link rel="stylesheet" href="./src/ui/cover.css">
 </head>
 <body>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
+<div id="veil" hidden></div>
 <script type="module" src="./src/ui/boot.ts"></script>
 </body>
 </html>

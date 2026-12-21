@@ -1,16 +1,18 @@
 import { b64 } from '../core/bytes';
 import { calibrate, fingerprints, zeroRing, type Keyring } from '../core/keyring';
 import { createContainer, unlock, openWithDk, saveSlot, rewrapSlot, kdfOf, isContainer, SIZE } from '../core/container';
+import './app.css';
 import { loadBlob, storeBlob } from '../store/kv';
-import { mountCover } from './cover';
+import { mountCover, coverStill } from './cover';
+import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
 import { startKennyDrill, attemptKennyResurrection, dryRunRealShards, type KennySession } from '../core/kenny';
 import { split, combine, encodeShare, decodeShare } from '../core/shamir';
-import { makeNode, anchorRoot, verify, ordered, type Stored } from '../core/ledger';
+import { makeNode, anchorRoot, verify, lineage, type Stored } from '../core/ledger';
 import { buildWard, sealWard } from '../export/ward';
 import { AI_PRESETS, read as aiRead, isLocal, type AiConfig } from '../ai/provider';
 import { PLAYS } from './plays';
-import { attachDeadManLock } from './lock';
+import { attachDeadManLock, type DeadMan } from './lock';
 
 /* ---------- state ---------- */
 interface Branches { cur: string; b: Record<string, { name: string; tip: string | null }> }
@@ -24,6 +26,18 @@ let recs: Rec[] = [], ai: AiConfig | null = null, checks: string[] = [], tab = '
 const MIN_PHRASE = 12;
 /** Kept on every text field: phone keyboards and password managers must not learn passphrase words. */
 const NOKB = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore';
+
+/**
+ * Passphrase fields are text fields drawn as dots, where the browser can do that. A real password
+ * field makes phones offer to save the phrase to a keychain whatever we ask. Where dots cannot be
+ * drawn on a text field, it falls back to a password field so the phrase is never shown by accident.
+ */
+const DOTS = typeof CSS !== 'undefined' && CSS.supports?.('-webkit-text-security', 'disc');
+const PWT = DOTS ? 'text' : 'password';
+const peek = DOTS ? '<button type="button" class="peek" data-peek>Show what I typed</button>' : '';
+function wirePeek() { root.querySelectorAll<HTMLElement>('[data-peek]').forEach((b) => (b.onclick = () => {
+  const on = b.textContent!.startsWith('Show'); root.querySelectorAll('input.pw').forEach((i) => i.classList.toggle('plain', on));
+  b.textContent = on ? 'Hide what I typed' : 'Show what I typed'; })); }
 
 const root = document.getElementById('root')!;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -48,18 +62,23 @@ async function addNode(kind: string, text: string, tags: string) {
 }
 
 /* ---------- lock screens ---------- */
-function lockShell(inner: string) { root.innerHTML = `<div class="wrap"><div class="lock"><div class="lockcard">${inner}</div></div></div>`; }
-function fatal(msg: string) { lockShell(`<h1>▚ Deception Pass</h1><p>${esc(msg)}</p>`); }
+function lockShell(inner: string) {
+  document.title = 'Scratchpad';
+  root.innerHTML = `<div class="gate"><div class="hero">${scene('hero')}<div class="mark"><h1>Deception Pass</h1><p class="coords">48°24′N 122°39′W</p></div></div>
+    <div class="wrap"><div class="lockcard">${inner}</div></div></div>`;
+  wirePeek();
+}
+function fatal(msg: string) { lockShell(`<p>${esc(msg)}</p>`); }
 
 function showCreate() {
-  lockShell(`<form id="f"><h1>▚ Deception Pass</h1>
+  lockShell(`<form id="f"><h2>Make your vault</h2>
     <p>Make a passphrase out of real things: memories, names, a couple of non-sequiturs only you'd ever string together. Long and yours beats short and clever. It is never stored. There is no reset and no server that could hand it over.</p>
-    <label class="fld" for="p1">Passphrase</label><input ${NOKB} type="password" id="p1">
-    <label class="fld" for="p2">Again</label><input ${NOKB} type="password" id="p2">
+    <label class="fld" for="p1">Passphrase</label><input ${NOKB} type="${PWT}" class="pw" id="p1">
+    <label class="fld" for="p2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="p2">${peek}
     <details style="margin:.8rem 0"><summary>A second vault behind a second passphrase (optional)</summary>
       <p class="note">A different phrase that opens a different, separate vault in the same file. Put ordinary things in it. If you are ever made to open this, that is the phrase you give. Nothing in the file shows whether a second vault exists. It can only be set up now, not added later.</p>
-      <label class="fld" for="q1">Second passphrase</label><input ${NOKB} type="password" id="q1">
-      <label class="fld" for="q2">Again</label><input ${NOKB} type="password" id="q2"></details>
+      <label class="fld" for="q1">Second passphrase</label><input ${NOKB} type="${PWT}" class="pw" id="q1">
+      <label class="fld" for="q2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="q2"></details>
     <button class="act full" id="go">Create vault</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div>
     <p class="note">After you're in, cut shards (Shards tab) and hand them to people you trust. Any k of them rebuild the vault without the passphrase.</p>
@@ -81,7 +100,9 @@ function showCreate() {
     try {
       const vaults = [{ pass: a, state: freshState() }, ...(q ? [{ pass: q, state: freshState() }] : [])];
       const made = await createContainer<State>(vaults, await calibrate(), { onProgress: prog });
-      blob = made.blob; await storeBlob(blob); adopt(made.opened[0]); app();
+      blob = made.blob; await storeBlob(blob);
+      if (made.opened[1]) zeroRing(made.opened[1].ring);   // the other vault's key does not stay in memory
+      adopt(made.opened[0]); app();
     } catch { busy(false); $('err').textContent = "Couldn't create the vault on this device."; }
   });
 }
@@ -91,8 +112,8 @@ function busy(on: boolean, label?: string) {
   const p = document.getElementById('pg'); if (p) p.hidden = !on;
 }
 function showUnlock() {
-  lockShell(`<form id="f"><h1>▚ Unlock</h1><p>Enter your passphrase.</p>
-    <input ${NOKB} type="password" id="p1" aria-label="Passphrase">
+  lockShell(`<form id="f"><h2>Unlock</h2><p>Enter your passphrase.</p>
+    <input ${NOKB} type="${PWT}" class="pw" id="p1" aria-label="Passphrase">${peek}
     <button class="act full" id="go">Unlock</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div>
     <div class="alt"><a href="#" id="rec">Lost the passphrase? Rebuild from shards</a></div>
@@ -106,10 +127,10 @@ function showUnlock() {
   });
 }
 function showRecover() {
-  lockShell(`<form id="f"><h1>▚ Resurrection</h1><p>Paste your shards, one per line. Enough of them rebuild the key; then you set a new passphrase.</p>
+  lockShell(`<form id="f"><h2>Rebuild from shards</h2><p>Paste your shards, one per line. Enough of them rebuild the key; then you set a new passphrase.</p>
     <textarea ${NOKB} id="sh" style="min-height:120px" placeholder="3.1.…" aria-label="Shards"></textarea>
-    <label class="fld" for="p1">New passphrase</label><input ${NOKB} type="password" id="p1">
-    <label class="fld" for="p2">Again</label><input ${NOKB} type="password" id="p2">
+    <label class="fld" for="p1">New passphrase</label><input ${NOKB} type="${PWT}" class="pw" id="p1">
+    <label class="fld" for="p2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="p2">
     <button class="act full" id="go">Rebuild and re-seal</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div><div class="alt"><a href="#" id="back">Back to passphrase</a></div></form>`);
   $('back').onclick = (e) => { e.preventDefault(); showUnlock(); };
@@ -120,13 +141,17 @@ function showRecover() {
     const sh = parsed as NonNullable<(typeof parsed)[number]>[]; const k = sh[0].k;
     if (new Set(sh.map((s) => s.x)).size !== sh.length) return void (err.textContent = 'Two of those are the same shard.');
     if (sh.length < k) return void (err.textContent = `This split needs ${k} shards. You pasted ${sh.length}.`);
-    const dk = combine(sh.slice(0, k));
-    let found; try { found = await openWithDk<State>(blob!, dk); } catch { return void (err.textContent = "Those shards don't rebuild a vault in this file."); }
     const a = $<HTMLInputElement>('p1').value, b = $<HTMLInputElement>('p2').value;
     if (a.length < MIN_PHRASE) return void (err.textContent = 'New passphrase: make it a whole phrase.');
     if (a !== b) return void (err.textContent = "The new passphrases don't match.");
+    let dk: Uint8Array;
+    try { dk = combine(sh.slice(0, k)); } catch { return void (err.textContent = "Those shards don't fit together. Check that they come from the same set."); }
+    let found; try { found = await openWithDk<State>(blob!, dk); } catch { dk.fill(0); return void (err.textContent = "Those shards don't rebuild a vault in this file."); }
     busy(true, 'Re-sealing…');
     try {
+      // A phrase that already opens something in this file would hide this vault behind it for good.
+      const taken = await unlock<State>(blob!, a, { onProgress: prog }).then((o) => { zeroRing(o.ring); return true; }, () => false);
+      if (taken) { dk.fill(0); busy(false); return void (err.textContent = 'Choose a different passphrase.'); }
       blob = await rewrapSlot(blob!, found.slot, dk, a, { onProgress: prog }); await storeBlob(blob);
       adopt(found); app(); toast('Vault rebuilt from shards');
     } catch { busy(false); err.textContent = "Couldn't re-seal the vault."; }
@@ -134,20 +159,30 @@ function showRecover() {
 }
 
 /* ---------- app ---------- */
-const TABS: [string, string][] = [['check', 'Before you trust this'], ['ledger', 'Ledger'], ['vault', 'Vault'], ['radar', 'Radar'], ['shards', 'Shards'], ['export', 'Anchor & Export']];
+const ICON: Record<string, string> = {
+  check: '<path d="M4 11l4 4 8-10"/>', ledger: '<path d="M4 5h12M4 10h12M4 15h8"/>',
+  vault: '<rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/>',
+  radar: '<circle cx="10" cy="10" r="6.5"/><path d="M10 10l4.2-4.2"/><circle cx="10" cy="10" r="1"/>',
+  shards: '<path d="M10 3l6 5-3 9H7L4 8z"/><path d="M10 3v14M4 8h12"/>', export: '<path d="M10 13V3M6 7l4-4 4 4M4 13v4h12v-4"/>',
+};
+const TABS: [string, string, string][] = [['check', 'Check', 'Before you trust this'], ['ledger', 'Ledger', 'Ledger'], ['vault', 'Vault', 'Vault'], ['radar', 'Radar', 'Radar'], ['shards', 'Shards', 'Shards'], ['export', 'Export', 'Anchor and export']];
+let clock = 0;
 function app() {
-  root.innerHTML = `<div class="wrap"><header class="top"><h1>▚ Deception Pass</h1>
-    <p class="sub">a Glass Finch build · the record is the resurrection</p>
-    <p class="priv">Sealed on this device. No account, no server. <a href="#" id="lockNow">Lock</a></p></header>
-    <nav class="tabs" id="tabs" role="tablist"></nav><main id="main"></main>
-    <footer>Argon2id (${kdfOf(blob!).m / 1024} MiB × ${kdfOf(blob!).t}) → BLAKE3 key-splitter → AES-256-GCM over one fixed 4 MiB container. BLAKE3 content ids. GF(256) Shamir recovery. What is real crypto and what is convenience is written down in THREAT-MODEL.md.</footer></div>`;
+  root.innerHTML = `<div class="app"><header class="top">${scene('band')}<div class="topline"><div><h1>Deception Pass</h1><p class="status" id="idle"></p></div>
+      <button class="lockbtn" id="lockNow">Lock</button></div></header>
+    <div class="wrap"><main id="main"></main>
+    <footer>Argon2id (${kdfOf(blob!).m / 1024} MiB × ${kdfOf(blob!).t}), BLAKE3 key-splitter, AES-256-GCM over one fixed 4 MiB container. Sealed on this device: no account, no server. What is real crypto and what is convenience is written down in THREAT-MODEL.md.</footer></div>
+    <nav class="tabs" id="tabs" role="tablist"></nav></div>`;
   $('lockNow').onclick = (e) => { e.preventDefault(); lockNow(); };
+  const tick = () => { const el = document.getElementById('idle'); if (!el || !guard) return; const r = guard.remaining(); el.textContent = `Locks itself in ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')} if you walk away`; };
+  clearInterval(clock); clock = window.setInterval(tick, 1000); tick();
   draw();
 }
 function draw() {
-  $('tabs').innerHTML = TABS.map(([id, n]) => `<button class="tab" role="tab" data-t="${id}" aria-selected="${id === tab}">${n}</button>`).join('');
-  $('tabs').querySelectorAll<HTMLElement>('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t!; draw(); }));
+  $('tabs').innerHTML = TABS.map(([id, n]) => `<button class="tab" role="tab" data-t="${id}" aria-selected="${id === tab}"><svg viewBox="0 0 20 20" aria-hidden="true">${ICON[id]}</svg><span>${n}</span></button>`).join('');
+  $('tabs').querySelectorAll<HTMLElement>('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t!; draw(); window.scrollTo(0, 0); }));
   ({ check: drawCheck, ledger: drawLedger, vault: drawVault, radar: drawRadar, shards: drawShards, export: drawExport } as Record<string, () => void>)[tab]();
+  main().insertAdjacentHTML('afterbegin', `<h2>${TABS.find((t) => t[0] === tab)![2]}</h2>`);
 }
 const main = () => $('main');
 
@@ -155,14 +190,14 @@ function drawCheck() {
   const done = TRIAGE_IDS.filter((id) => checks.includes(id)).length;
   main().innerHTML = `<p class="lead">The things that find people are rarely the cipher. They are a shared account, a car app, a photo that synced. Go down this once, slowly, on a day you have time. This page cannot see any of these settings; it only tells you where to look.</p>
   <p class="note" id="tally">${done} of ${TRIAGE_IDS.length} checked</p>
-  ${TRIAGE.map((g) => `<div class="card"><label class="fld">${esc(g.group)}</label>${g.items.map((i) => `<div style="margin:.7rem 0"><label style="display:flex;gap:.6rem;align-items:flex-start"><input type="checkbox" data-ck="${i.id}"${checks.includes(i.id) ? ' checked' : ''}><span><b>${esc(i.t)}</b><br><span style="color:var(--muted);font-size:.88rem">${esc(i.why)}</span><br><span style="font-size:.86rem">${esc(i.where)}</span></span></label></div>`).join('')}</div>`).join('')}`;
+  ${TRIAGE.map((g) => `<div class="card"><label class="fld">${esc(g.group)}</label>${g.items.map((i) => `<label class="item"><input type="checkbox" data-ck="${i.id}"${checks.includes(i.id) ? ' checked' : ''}><span><b>${esc(i.t)}</b><span class="why">${esc(i.why)}</span><span class="where">${esc(i.where)}</span></span></label>`).join('')}</div>`).join('')}`;
   main().querySelectorAll<HTMLInputElement>('[data-ck]').forEach((c) => (c.onchange = async () => {
     checks = c.checked ? [...new Set([...checks, c.dataset.ck!])] : checks.filter((x) => x !== c.dataset.ck);
     $('tally').textContent = `${TRIAGE_IDS.filter((id) => checks.includes(id)).length} of ${TRIAGE_IDS.length} checked`; await save(); }));
 }
 let drill: KennySession | null = null;
 function drawLedger() {
-  const list = ordered(nodes.filter((n) => n.node.branch === branches.cur)).reverse();
+  const list = lineage(nodes, branches.b[branches.cur].tip).reverse();   // a fork shows the history it rests on
   main().innerHTML = `<p class="lead">Every receipt is sealed and named by the hash of its exact contents. Change one character and the name stops matching. Fork a timeline when you're not sure yet and keep both readings.</p>
   <div class="bar"><label class="fld" style="margin:0" for="br">Timeline</label>
     <select id="br">${Object.entries(branches.b).map(([k, v]) => `<option value="${esc(k)}"${k === branches.cur ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
@@ -172,7 +207,7 @@ function drawLedger() {
     <label class="fld" for="text">What happened</label><textarea ${NOKB} id="text" placeholder="Your own words. Facts, dates, who said what."></textarea>
     <label class="fld" for="tags">Tags, comma-separated (each gets its number)</label><input ${NOKB} id="tags" class="full">
     <div style="margin-top:.7rem"><button class="act" id="add">Seal receipt</button></div></div>
-  ${list.length ? list.map(({ cid, node }) => `<div class="node"><div class="meta"><span class="hash">#${cid.slice(0, 12)}</span><span>${new Date(node.created_at_ms).toLocaleString()}</span><span class="typ">${esc(node.kind)}</span><span>clk ${node.lamport}</span></div><div class="txt">${esc(node.text)}</div>${node.tags.length ? `<div class="tags">${node.tags.map((t) => `<span class="tag">${esc(t.t)} <b>${t.n}</b></span>`).join('')}</div>` : ''}</div>`).join('') : '<p class="empty">Nothing on this timeline yet. The first receipt you seal becomes its root.</p>'}`;
+  ${list.length ? list.map(({ cid, node }) => `<div class="node${node.branch === branches.cur ? '' : ' inherited'}"><div class="meta"><span class="hash">#${cid.slice(0, 12)}</span>${node.branch === branches.cur ? '' : `<span>from ${esc(branches.b[node.branch]?.name ?? node.branch)}</span>`}<span>${new Date(node.created_at_ms).toLocaleString()}</span><span class="typ">${esc(node.kind)}</span><span>clk ${node.lamport}</span></div><div class="txt">${esc(node.text)}</div>${node.tags.length ? `<div class="tags">${node.tags.map((t) => `<span class="tag">${esc(t.t)} <b>${t.n}</b></span>`).join('')}</div>` : ''}</div>`).join('') : '<p class="empty">Nothing on this timeline yet. The first receipt you seal becomes its root.</p>'}`;
   $<HTMLSelectElement>('br').onchange = async (e) => { branches.cur = (e.target as HTMLSelectElement).value; await save(); draw(); };
   $('forkGo').onclick = async () => {
     const name = $<HTMLInputElement>('fork').value.trim(); if (!name) return toast('Name the hypothesis');
@@ -231,7 +266,7 @@ function drawRadar() {
       <input ${NOKB} id="aiUrl" value="${esc(cfg.baseUrl)}" aria-label="Endpoint" style="width:240px"><input ${NOKB} id="aiModel" value="${esc(cfg.model)}" aria-label="Model" placeholder="model" style="width:150px">
       <input ${NOKB} id="aiKey" type="password" aria-label="API key" placeholder="API key (if needed)" style="width:170px"></div>
     <p class="note warn" id="leak"></p><button class="act" id="readBtn">Read it</button><div id="reading"></div></div>
-  ${PLAYS.map((p, i) => `<div class="card"><div class="nm">${p.k}</div><div style="color:var(--muted);font-size:.88rem">${p.d}</div>
+  ${PLAYS.map((p, i) => `<div class="card"><div class="nm">${p.k}</div><div class="lead" style="margin:0">${p.d}</div>
     <div class="k next">Likely next moves</div><ul>${p.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <div class="k">Counter</div><ul>${p.counter.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <button class="act ghost" data-log="${i}">Log this pattern to the Ledger</button></div>`).join('')}`;
@@ -278,7 +313,7 @@ function drawShards() {
   $('cut').onclick = () => {
     const n = Math.max(2, Math.min(12, +$<HTMLInputElement>('n').value || 5)), k = Math.max(2, Math.min(n, +$<HTMLInputElement>('k').value || 3));
     const shares = split(ring!.dk, n, k); const strs = shares.map(encodeShare); const good = b64(combine(shares.slice(n - k))) === b64(ring!.dk);
-    $('out').innerHTML = `<p class="${good ? 'ok' : 'bad'}" style="font-family:var(--m);font-size:.84rem">${good ? `✓ ${k}-of-${n} checked: these rebuild the key` : '✗ generation failed, cut again'}</p>` +
+    $('out').innerHTML = `<p class="${good ? 'ok' : 'bad'}">${good ? `✓ ${k}-of-${n} checked: these rebuild the key` : '✗ generation failed, cut again'}</p>` +
       shares.map((s, i) => `<div class="shard"><span class="sx">x=${s.x}</span><code>${esc(strs[i])}</code><button class="act ghost" data-i="${i}">Copy</button></div>`).join('');
     $('out').querySelectorAll<HTMLElement>('[data-i]').forEach((b) => (b.onclick = () => copy(strs[+b.dataset.i!])));
   };
@@ -294,7 +329,7 @@ function drawExport() {
   <div class="card"><label class="fld">Evidence bundle (.ward)</label>
     <p class="lead">A zip holding a print-ready record for a clerk or advocate, plus the raw entries so anyone can recompute every hash.</p>
     <p class="note warn">A plain .ward can be read by anyone who gets the file. Seal it with its own passphrase unless you are handing it over right now.</p>
-    <input ${NOKB} type="password" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" class="full" aria-label="Export passphrase">
+    <input ${NOKB} type="${PWT}" class="pw" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" class="full" aria-label="Export passphrase">
     <label class="fld" style="margin-top:.6rem"><input type="checkbox" id="formal"> Name the file as evidence (only when you are handing it to an advocate or a clerk)</label>
     <div style="margin-top:.7rem"><button class="act" id="mk">Download bundle</button></div></div>
   <div class="card"><label class="fld">Backup</label>
@@ -315,27 +350,33 @@ function drawExport() {
 }
 
 /* ---------- lock and boot ---------- */
-let detach: (() => void) | null = null, haveTabLock = false;
+let guard: DeadMan | null = null, releaseTabLock: (() => void) | null = null;
+/** A still picture of the notes page goes over everything the moment the tab is hidden, so the app switcher photographs groceries. */
+function veil(on: boolean) { const v = $('veil'); if (on) { v.innerHTML = coverStill(); v.hidden = false; } else { v.hidden = true; v.innerHTML = ''; } }
 /** No page reload: that needs the network, and offline it would land on an error page instead of the cover. */
 function lockNow() {
   zeroRing(ring); ring = null; blob = null;
   ({ nodes, branches, recs, ai } = freshState()); checks = []; drill = null; tab = 'ledger';
-  detach?.(); detach = null;
-  root.innerHTML = ''; $('toast').textContent = '';
+  guard?.detach(); guard = null; clearInterval(clock);
+  releaseTabLock?.(); releaseTabLock = null;                    // an idle notes page holds no lock
+  try { performance.clearResourceTimings(); } catch { /* best effort */ }
+  root.innerHTML = ''; $('toast').textContent = ''; veil(false);
   mountCover(root, start);
 }
 async function boot() {
-  lockShell('<h1>▚ Deception Pass</h1><p>Opening storage…</p>');
-  if (navigator.locks && !haveTabLock) {
-    haveTabLock = await new Promise<boolean>((res) => { navigator.locks.request('scratchpad-lock', { ifAvailable: true }, (l) => { res(!!l); return l ? new Promise(() => {}) : undefined; }); });
-    if (!haveTabLock) return fatal('Deception Pass is already open in another tab. Close that one first.');
+  lockShell('<p>Opening storage…</p>');
+  if (navigator.locks && !releaseTabLock) {
+    const got = await new Promise<boolean>((res) => { navigator.locks.request('scratchpad-lock', { ifAvailable: true }, (l) => {
+      if (!l) { res(false); return undefined; }
+      return new Promise<void>((done) => { releaseTabLock = done; res(true); }); }); });
+    if (!got) return fatal('This is already open in another tab. Close that one first.');
   }
-  try { blob = await loadBlob(); } catch { return fatal('This browser will not give Deception Pass durable storage, so nothing can be sealed here.'); }
+  try { blob = await loadBlob(); } catch { return fatal('This browser will not give durable storage here, so nothing can be sealed.'); }
   try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
   isContainer(blob) ? showUnlock() : showCreate();
 }
 /** Called by the cover once the knock is typed. */
 export async function start() {
-  detach?.(); detach = attachDeadManLock(lockNow);
+  guard?.detach(); guard = attachDeadManLock(lockNow, veil);
   await boot();
 }

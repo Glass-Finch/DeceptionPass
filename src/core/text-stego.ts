@@ -120,11 +120,11 @@ function applyMask(data: Uint8Array, maskKey: Uint8Array): Uint8Array {
 
 async function deriveCarrierKeys(sharedSecret: Uint8Array, postTitle: string) {
   const t = postTitle.trim().normalize('NFKC');
-  const maskKey = blake3(te.encode('dp:textstego:mask:v1:' + t), { key: sharedSecret });
-  const rawAes = blake3(te.encode('dp:textstego:aes:v1:' + t), { key: sharedSecret });
+  const maskKey = blake3(te.encode('sp:v2:ts:mask:v1:' + t), { key: sharedSecret });
+  const rawAes = blake3(te.encode('sp:v2:ts:aes:v1:' + t), { key: sharedSecret });
   const aesKey = await crypto.subtle.importKey('raw', rawAes, 'AES-GCM', false, ['encrypt', 'decrypt']);
   rawAes.fill(0);
-  return { maskKey, aesKey, aad: te.encode('dp:textstego:v1:' + t) };
+  return { maskKey, aesKey, aad: te.encode('sp:v2:ts:v1:' + t) };
 }
 
 const bytesToBits = (u: Uint8Array) => { const b: number[] = []; for (const x of u) for (let s = 7; s >= 0; s--) b.push((x >> s) & 1); return b; };

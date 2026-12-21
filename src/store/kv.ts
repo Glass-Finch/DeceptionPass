@@ -1,5 +1,5 @@
 /** The whole vault is one opaque value in IndexedDB. Reads and writes are atomic. */
-const DB = 'scratchpad-cache', STORE = 'kv', KEY = 'blob';
+const DB = 'scratchpad-cache', STORE = 'drafts', KEY = 'snapshot';
 function db(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
     const r = indexedDB.open(DB, 1);
