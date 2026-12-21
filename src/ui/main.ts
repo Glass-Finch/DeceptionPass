@@ -3,7 +3,7 @@ import { calibrate, fingerprints, zeroRing, type Keyring } from '../core/keyring
 import { createContainer, unlock, openWithDk, saveSlot, rewrapSlot, kdfOf, isContainer, SIZE } from '../core/container';
 import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
-import { CARDS, DRAW, INVENTED, MIN_INVENTED, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
+import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
 import { splashHtml, disguised, setDisguised } from './splash';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
@@ -83,7 +83,7 @@ const clearAnswers = (p: string) => { for (let i = 0; i < DRAW; i++) $<HTMLInput
 function showDeck(title: string, lead: string, done: (draw: number[]) => void, back?: [string, () => void], strict = false) {
   const draw: number[] = [];
   lockShell(`<h2>${title}</h2><p>${lead}</p>
-    <div class="deck" id="deck">${CARDS.map((q, i) => `<button type="button" class="qcard k${(i % 8) + 1}${INVENTED.has(i) ? ' made' : ''}" data-c="${i}"><i></i><span>${esc(q)}</span></button>`).join('')}</div>
+    <div class="deck" id="deck">${CARDS.map((q, i) => `<button type="button" class="qcard k${(i % 8) + 1}" data-c="${i}"><i></i><span>${esc(q)}</span></button>`).join('')}</div>
     <button class="act full" id="go" disabled>Pick ${DRAW} cards</button>
     <div class="alt">${back ? `<a href="#" id="bk">${back[0]}</a>` : ''}</div>`);
   const paint = () => {
@@ -102,7 +102,7 @@ function showDeck(title: string, lead: string, done: (draw: number[]) => void, b
 }
 
 function showCreate() {
-  showDeck('Draw your five', `Pick ${DRAW} cards in the order you want to be asked. Your answers, in that order, become the key. Starred cards are answered by making something up, so nobody who has lived with you can know them: pick at least ${MIN_INVENTED}. On the others, change every real name to an invented one, and answer the same way every time. Capitals do not matter.`,
+  showDeck('Draw your five', `Pick ${DRAW} cards in the order you want to be asked. Your answers, in that order, become the key. Pick memories from before them, or ones you never told anyone. Answer with the detail, not the fact: the taste, the colour, what was in your hands. Short is fine. Capitals do not matter.`,
     showAnswers, ['Write my own passphrase instead', showCreatePlain], true);
   const alt = root.querySelector('.alt')!;
   alt.insertAdjacentHTML('beforeend', `<label class="fld" for="rf">Or restore from a backup file</label><input type="file" id="rf" aria-label="Backup file"><div class="err" id="err"></div>`);

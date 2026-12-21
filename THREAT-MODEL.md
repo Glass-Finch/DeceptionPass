@@ -1,4 +1,4 @@
-# Threat model (2.3.0)
+# Threat model (2.4.0)
 
 Plain statements. If a row says "no", it means no.
 
@@ -6,7 +6,7 @@ Plain statements. If a row says "no", it means no.
 |---|---|---|
 | **A partner who picks up the phone** | Locked unless you just used it; locks when the tab is hidden; nothing readable in storage; secrets hidden until tapped. With the notes-page switch on, the page looks like a notepad. | By default the page says "Deception Pass" when opened. A tab left unlocked in their hand. Browser history and the address. |
 | **A partner who makes you open it** | Cover answers open a second, ordinary vault. The file is the same size and looks the same either way. | Someone who knows this tool has two vaults and does not believe you. A cover vault you left empty or obviously fake. |
-| **A partner guessing your answers** | Argon2id makes each guess slow. A new draw must include three made-up-answer cards they cannot know. | Answers taken from your shared life. Answers written down where they can find them. |
+| **A partner guessing your answers** | Argon2id makes each guess slow. The cards ask for sensory details of memories from before them. | Answers taken from your shared life. Answers written down where they can find them. |
 | **Someone with the device for days and forensic tools** | The container is ciphertext of fixed size. No row counts, no sizes, no magic bytes. | Weak answers. The five card numbers stored beside the vault. Two copies of the file taken at different times show which half changed. A keylogger or a compromised phone reads everything you type. |
 | **An investigator working from outside** | Nothing leaves the device unless you pick a remote model or export a file. | What you send to a remote model. A plain `.ward` once it leaves your hands. Everything about you that lives elsewhere. |
 | **A state agency with legal process** | No server holds anything to subpoena. No account exists. | Compelled unlock. Seizure of the device plus enough shard holders. |

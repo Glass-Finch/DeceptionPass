@@ -2,6 +2,25 @@
 
 Newest first. Each entry says what changed for the person using it, then what was checked.
 
+## 2.4.0 (2026-12-21) Real memories
+
+- The deck is rewritten: 24 cards, every one a real memory and its sensory detail (a taste, a smell, a colour,
+  what was in your hands). The 12 made-up cards and the three-starred-cards rule from 2.3.0 are removed.
+- The draw screen now says: memories from before them, or ones you never told; the detail, not the fact.
+- New: docs/USER-STORIES.md and docs/PLAN.md (what the first real version must do, where each part stands, the open
+  question of how people get back in).
+- If you made a card vault in 2.2.0 to 2.3.1: your answers still open it, but the questions shown may have changed.
+  "Type the whole passphrase instead" always works.
+- Checked: 80 tests; phone-size run of the card flow in both modes.
+- Not checked: whether anyone remembers their answers after a week. Nobody has.
+
+## 2.3.1 (2026-12-21) Shorter, darker, and a cat
+
+- The front page says less: one line of what it is, one line of promises, a walkthrough of titles only.
+- No pale cards on the front page; the steps are dark with lantern-coloured numbers.
+- An 8-bit cat, drawn in code, sits on the rainbow line. It blinks and swishes its tail (still under "reduce motion").
+- Checked: 80 tests; phone-size run of the card flow and the notes-page switch.
+
 ## 2.3.0 (2026-12-21) The front door
 
 **Getting in**

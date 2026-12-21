@@ -95,3 +95,14 @@ Still open, stated plainly:
 - **Shrunk images are now checked.** `scripts/art.mjs` pins the hash of each image after shrinking as well as before.
   The image tool is still installed at build time without a lockfile entry.
 - **Browser caches keep the app's files after a lock.** Clearing the resource log does not clear the cache.
+
+## 2.4.0: real memories, and what that costs
+
+- **Every card now asks for a real memory.** The made-up cards and the rule that required them are gone, at Maki's
+  ruling: nobody remembers invented answers. That reverses a fix made one release earlier on Gemini's advice.
+- **Real memories are the ones a partner may know.** The cards ask for the sensory detail and the screen asks for
+  memories from before him. Nothing checks either.
+- **Wording drifts.** The memory lasts; the exact words may not. A different word is a different key.
+- **Questions changed under old draws.** A card vault made in 2.2.0 to 2.3.1 will show different questions for the same
+  card numbers. It still opens with the same answers, or by typing the whole passphrase.
+- **None of this has been tested on people, or over time.**

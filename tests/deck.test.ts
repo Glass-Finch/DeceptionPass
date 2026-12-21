@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CARDS, DRAW, INVENTED, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../src/core/deck';
+import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../src/core/deck';
 import { createContainer, unlock } from '../src/core/container';
 
 const A = ['Cherry chapstick', 'the DOG ate it', 'bleach and oranges', 'I KNOW ABOUT THE HONEY', 'Sir Reginald Beans III'];
@@ -33,15 +33,13 @@ describe('the deck', () => {
   it('with slashes refused, two different sets of answers can never make the same passphrase', () => {
     expect(weakness(['a / b', 'ccccc', 'ddddd', 'eeeee', 'fffff'])).not.toBeNull();
   });
-  it('a new draw must lean on made-up cards, which a partner cannot know', () => {
-    expect([...INVENTED].every((i) => i < CARDS.length)).toBe(true);
-    expect(thinDraw([0, 1, 2, 4, 5])).toMatch(/3 more starred cards/);
-    expect(thinDraw([0, 1, 3, 16, 5])).toMatch(/1 more starred card$/);
-    expect(thinDraw([0, 1, 3, 16, 19])).toBeNull();
+  it('a draw is five cards, no more rules than that', () => {
+    expect(thinDraw([0, 1, 2, 4, 5])).toBeNull();
     expect(thinDraw([3, 16])).toMatch(/Pick 3 more/);
   });
-  it('the first 24 cards keep their numbers, so a draw remembered before the deck grew still asks the right questions', () => {
-    expect(CARDS[0]).toMatch(/first kiss/); expect(CARDS[16]).toMatch(/moon owes/); expect(CARDS[23]).toMatch(/boat/);
+  it('no card asks anyone to make something up', () => {
+    expect(CARDS.length).toBe(24);
+    expect(CARDS.some((q) => /you do not own|would whisper|microwave|raccoons/.test(q))).toBe(false);
   });
   it('a freehand passphrase has a floor too', () => {
     expect(thin('aaaaaaaaaaaa')).not.toBeNull();

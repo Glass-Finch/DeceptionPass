@@ -1,5 +1,5 @@
 /**
- * The deck: a passphrase made by answering odd questions instead of staring at an empty box.
+ * The deck: a passphrase made by answering questions about your own life instead of staring at an empty box.
  * You pick DRAW cards, in an order, and answer each. The passphrase is the answers, in order.
  * Answers are folded to lowercase with spaces tidied, so Caps Lock and a stray space never lock anyone out.
  * Nothing here is secret. The cards and which ones you drew are only a reminder; the answers are the key.
@@ -7,55 +7,41 @@
 export const DRAW = 5;
 export const MIN_ANSWER = 5;
 export const MIN_TOTAL = 40;
-/** At least this many of the drawn cards must be ones whose answer is made up on the spot. */
-export const MIN_INVENTED = 3;
 
+/**
+ * Every card asks for a real memory, and for the part of it that only the person who was there carries:
+ * a taste, a smell, a colour, what was in your hands. People keep feelings and senses for decades and lose
+ * made-up answers within weeks, so nothing here asks anyone to invent.
+ */
 export const CARDS: readonly string[] = [
   'Your first kiss. Not who. What it tasted like.',
+  'The smell of a kitchen you can never stand in again.',
+  'The first song you ever cried to, and where you were sitting.',
+  'What you were wearing the first time you felt like yourself.',
+  'The toy that knew too much. Its full legal name.',
   'The lie you told as a kid that you would still defend in court.',
-  'A smell that could walk you into a kitchen that no longer exists.',
-  'What you would shout to scare off a bear who knows your business.',
-  'The stuffed animal or toy that knew too much. Its full legal name.',
-  'A food you were wrong about for years, and the year you admitted it.',
-  'The worst haircut of your life and who is to blame.',
-  'Something you stole. Small counts. Especially small.',
-  'The song you would be mortified to be caught crying to.',
-  'What your teenage self had taped, pinned or scratched on a wall.',
-  'The name you would have picked for yourself at seven.',
-  'A sentence a grown-up said that you never got over.',
-  'The thing you broke and let somebody else take the fall for.',
-  'Your first crush on someone who was not real. Cartoons count.',
+  'The first thing you stole. Small counts. Especially small.',
   'Where you hid when you did not want to be found.',
-  'The dumbest injury you have ever given yourself.',
-  'What the moon owes you, in exact terms.',
-  'A word you said wrong for years, spelled the way you said it.',
+  'The sentence a grown-up said that you never got over.',
+  'The worst haircut of your life, and who is to blame.',
+  'The first place you ever felt safe, and what the floor was like.',
+  'What you ate the day everything changed.',
+  'Your first crush who was not real. Cartoons count.',
+  'The dumbest injury you ever gave yourself, and the object involved.',
+  'A word you said wrong for years, spelled how you said it.',
+  'The first thing you bought with your own money.',
+  'What was on your wall at fourteen.',
   'The teacher who had it out for you, and the crime.',
-  'What is buried in the yard. Any yard.',
-  'The outfit you believed made you invincible.',
-  'A rule from the house you grew up in that made no sense.',
-  'The first thing you ever bought with your own money.',
-  'What you would name a boat if nobody could stop you.',
-  // From here on every card is answered by making something up. Nobody who has lived with you can know these.
-  'The name of the horse you do not own, and its worst habit.',
-  'What the crows are saying about you, word for word.',
-  'The title of the country song about your left shoe.',
-  'What you would whisper to a vending machine to make it love you.',
-  'The law you would pass first as queen of a very small island.',
-  'What the ghost in your microwave wants, exactly.',
-  'Your wrestling name and your finishing move.',
-  'The sandwich you would name after your worst enemy, and what is in it.',
-  'What you told the ocean the last time it asked.',
-  'The secret ingredient in a soup nobody should eat.',
-  'What your shadow does when you are not looking.',
-  'The first line of the apology the raccoons owe you.',
+  'The dream you still remember from when you were small.',
+  'The kindest thing a stranger ever did for you, in three words.',
+  'What you were holding when you got the worst news.',
+  'The name you would have picked for yourself at seven.',
+  'The pet, real or only wished for, you still think about.',
+  'The moment you knew you would be fine. What colour was the room?',
 ];
-/** Cards whose answers come out of your head, not out of your life. */
-export const INVENTED: ReadonlySet<number> = new Set([3, 16, 19, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]);
-/** Why a draw will not do when making a vault, or null when it will. */
+/** Why a draw will not do, or null when it will. */
 export function thinDraw(draw: readonly number[]): string | null {
-  if (draw.length !== DRAW) return `Pick ${DRAW - draw.length} more`;
-  const made = draw.filter((c) => INVENTED.has(c)).length;
-  return made < MIN_INVENTED ? `Swap in ${MIN_INVENTED - made} more starred card${MIN_INVENTED - made > 1 ? 's' : ''}` : null;
+  return draw.length === DRAW ? null : `Pick ${DRAW - draw.length} more`;
 }
 
 /** Lowercase, compatibility-folded, outer space trimmed, inner runs of space made one. */
