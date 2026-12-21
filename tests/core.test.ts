@@ -109,7 +109,7 @@ describe('ai adapter', () => {
     expect(() => parseReading('no json here', plays)).toThrow();
   });
   it('knows local from remote', () => {
-    expect(isLocal(AI_PRESETS['Ollama (local)'])).toBe(true); expect(isLocal(AI_PRESETS['DeepSeek'])).toBe(false);
+    expect(isLocal(AI_PRESETS['Ollama (local)'])).toBe(true); expect(isLocal(AI_PRESETS['DeepSeek Flash'])).toBe(false);
     expect(isLocal({ kind: 'openai', baseUrl: 'https://localhost.evil.com', model: '', apiKey: '' })).toBe(false);
   });
 });

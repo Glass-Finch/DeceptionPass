@@ -108,3 +108,30 @@ See "The memory question" above.
 Say This first: it is small, offline, needs no outside service, and helps on the worst day. Then Where Is Safe, because
 Maki already built the data shape. Papers and Plain Words need a lawyer and fresh sources. Starwoven needs the
 on-device model question answered.
+
+
+## Added 21 December 2026, 2 AM
+
+### Built: Say This (2.5.0)
+One question at a time: where are you, who is it. Then one line at a time. Six situations (street, car, door, arrest, immigration agent, protest), English and Spanish, reachable from the front page and the unlock screen without unlocking. Words are ours, from ACLU, NLG and ILRC guidance; not their text, not lawyer-reviewed, Spanish not reviewed by a native speaker.
+
+### Maki's new asks, and what each needs
+- **Record, upload, share video.** Recording needs the sealed attachment pool, or it writes an unprotected file to the camera roll. Sharing needs somewhere to share to. First step: record to a sealed receipt on the device.
+- **Share where police are.** Needs a server, accounts or anti-abuse, moderation and a plan for false reports and for reports used to hurt people. Not started. Existing community tools and hotlines should be linked first.
+- **Help protesters.** Started: the protest card. Next: a checklist before you go (passcode on, face unlock off, number on your arm, who knows where you are), and the one-tap "I have been stopped" text.
+- **Use the phone's own data, with permission.** Location to pick the state's rules without typing; camera and microphone to record. Each is asked for at the moment it is needed, never at start-up, and nothing is sent anywhere.
+- **A home page for Maki Lisk** linking all of this and all her work. Its own small site.
+
+### The Receipts: Gemini's spec, checked before building
+Gemini specified this room in full (schema and an ingest script). Checked against the sources and the code as written:
+
+- **Dead address.** The lobbying API at `lda.senate.gov` shows a notice that it is gone after 30 June 2026; it moved to `LDA.gov`. The script points at the dead one.
+- **Model names.** `deepseek-flash` and `deepseek-v4-pro` are on DeepSeek's own page. `gemini-4-carbon`, `gemini-4-neon` and `gemini-nano-banana-3` are not on Google's models page (copy dated 2 November 2026), which lists `gemini-4-argon`. The app now offers the confirmed names.
+- **Wrong label on donors.** The script asks the FEC for individual donations grouped by employer and labels each row a PAC. An employer's staff giving money is not a PAC.
+- **Wrong person risk.** Lobbyist contributions are matched to a politician by last name only. Two members called Johnson would get each other's money.
+- **"Lobbied by" overstates.** A filing that mentions a bill is shown as lobbying on that vote, with the filing's whole income as the amount.
+- **Placeholder shown as real.** It pulls "vote number 1" of the session as the featured vote. That is usually a quorum call.
+- **House votes need a key the script may not have.** The House Clerk publishes every roll call as a public file with no key.
+- **A model writes about named people.** The script asks a model for "brutal" impact lines and a call script per vote and publishes them unreviewed.
+
+How Frank would build it instead: records only, same treatment for every politician of every party, official summaries where they exist, every number linked to its official page, a neutral call script the person fills in ("I am a constituent. I am calling about ___. I would like the member to ___."), no model-written characterisations of a named person without a human reading them first, and money and votes shown side by side without an arrow claiming one caused the other.

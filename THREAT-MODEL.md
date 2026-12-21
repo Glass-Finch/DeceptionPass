@@ -1,4 +1,4 @@
-# Threat model (2.4.1)
+# Threat model (2.5.0)
 
 Plain statements. If a row says "no", it means no.
 

@@ -116,3 +116,12 @@ Still open, stated plainly:
 - **Still open:** the five card numbers sit beside the vault under the name `order`. That goes when the deck is
   rebuilt so the draw can be picked from memory. The knock is still the same for everyone and printed on the front page;
   a knock she chooses is planned.
+
+## 2.5.0: Say This
+
+- **Not reviewed by a lawyer.** The cards are standard rights guidance in our own words. Rights differ by state and by who is asking. A wrong card is worse than none.
+- **Spanish not reviewed by a native speaker.**
+- **It sits in front of the lock on purpose**, so anyone who opens the page can read it. It holds nothing private.
+- **With the notepad disguise on, Say This is behind the knock.** In an emergency that is one more step.
+- **It cannot record, call or text yet.**
+- **Model presets were pointing at retired names.** `deepseek-chat` stopped working in July 2026. Fixed in 2.5.0; nobody had tested a live model call.

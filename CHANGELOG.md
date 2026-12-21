@@ -2,6 +2,20 @@
 
 Newest first. Each entry says what changed for the person using it, then what was checked.
 
+## 2.5.0 (2026-12-21) Say This
+
+- **New room: Say This.** What to say when stopped, questioned, at the door, at a protest or in custody. It asks one
+  thing at a time (where are you, who is it) and then shows one line per screen, in type big enough to read at arm's
+  length. English and Spanish. Works with no signal and without unlocking; on the front page and the unlock screen.
+- Six situations: street, car, door, arrest, immigration agent, protest. Each also has a full card: say, do, do not.
+- The picture at the top shrinks on these screens so the words come first.
+- Model presets updated to names confirmed on the providers' own pages. The old DeepSeek preset pointed at a name
+  retired in July 2026.
+- New docs: docs/STACK.md; the big picture added to docs/USER-STORIES.md; Gemini's Receipts spec checked in docs/PLAN.md.
+- Checked: 87 tests (8 new). Phone-size run: both questions, car plus immigration routes to the right card, custody
+  walked line by line to the end, Spanish, protest, back to the front page, 0 outside requests, no sideways scroll.
+- Not checked: a lawyer's read, a native Spanish speaker's read, a real phone.
+
 ## 2.4.1 (2026-12-21) Gemini's second review, and a cat that talks back
 
 **Front door** (words and cat lines by Gemini)

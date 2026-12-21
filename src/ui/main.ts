@@ -5,6 +5,7 @@ import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
 import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
 import { splashHtml, disguised, setDisguised, CAT_SAYS } from './splash';
+import { whereHtml, whoHtml, allHtml, sayHtml, walkHtml, route, cardAt, SAY, WALK, type Lang, type Place, type Who } from './saythis';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
@@ -197,9 +198,10 @@ function showUnlock(plain = false) {
     ${cards ? answerFields(drawn!, 'a') : `<input ${NOKB} type="${PWT}" class="pw" id="p1" aria-label="Passphrase">`}${peek}
     <button class="act full" id="go">Unlock</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div>
-    <div class="alt"><a href="#" id="sw">${cards ? 'Type the whole passphrase instead' : 'I answered question cards'}</a><br><a href="#" id="rec">Lost it? Rebuild from shards</a></div>
+    <div class="alt"><a href="#" id="sw">${cards ? 'Type the whole passphrase instead' : 'I answered question cards'}</a><br><a href="#" id="rec">Lost it? Rebuild from shards</a><br><a href="#" id="sayU">Say This: your rights, out loud</a></div>
     <p class="note">Key hardening: Argon2id, ${kdfOf(blob!).m / 1024} MiB × ${kdfOf(blob!).t}.</p></form>`);
   $('rec').onclick = (e) => { e.preventDefault(); showRecover(); };
+  $('sayU').onclick = (e) => { e.preventDefault(); showSay(() => showUnlock(plain)); };
   $('sw').onclick = (e) => {
     e.preventDefault();
     if (cards) return showUnlock(true);
@@ -472,10 +474,46 @@ async function boot() {
   const has = isContainer(blob);
   if (has && disguised()) showUnlock(); else showSplash(has);
 }
+/**
+ * Say This. Reachable before unlocking: nobody types five memories with lights in the mirror.
+ * It asks one thing at a time (where are you, who is it), then gives one line at a time.
+ */
+type SayAt = { v: 'where' } | { v: 'who'; place: Place } | { v: 'all' } | { v: 'card'; at: number } | { v: 'walk'; at: number; step: number };
+function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en', at: SayAt = { v: 'where' }) {
+  const go = (to: SayAt, l: Lang = lang) => showSay(back, l, to);
+  const on = (id: string, fn: () => void) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  const each = (sel: string, fn: (b: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach((b) => (b.onclick = () => fn(b)));
+  if (at.v === 'where') {
+    lockShell(whereHtml(lang));
+    each('[data-place]', (b) => { const place = b.dataset.place as Place; place === 'custody' ? go({ v: 'walk', at: cardAt(lang, route(place, 'police')), step: 0 }) : go({ v: 'who', place }); });
+    on('sayAll', () => go({ v: 'all' }));
+  } else if (at.v === 'who') {
+    lockShell(whoHtml(lang));
+    each('[data-who]', (b) => go({ v: 'walk', at: cardAt(lang, route(at.place, b.dataset.who as Who)), step: 0 }));
+  } else if (at.v === 'all') {
+    lockShell(allHtml(lang));
+    each('[data-card]', (b) => go({ v: 'card', at: +b.dataset.card! }));
+  } else if (at.v === 'card') {
+    lockShell(sayHtml(lang, at.at));
+    on('sayWalk', () => go({ v: 'walk', at: at.at, step: 0 }));
+  } else {
+    lockShell(walkHtml(lang, at.at, at.step));
+    const n = WALK[lang][SAY[lang][at.at].id].length;
+    on('walkPrev', () => go({ v: 'walk', at: at.at, step: Math.max(0, at.step - 1) }));
+    on('walkNext', () => (at.step === n - 1 ? go({ v: 'card', at: at.at }) : go({ v: 'walk', at: at.at, step: at.step + 1 })));
+    on('walkOut', () => go({ v: 'card', at: at.at }));
+  }
+  on('sayLang', () => go(at, lang === 'en' ? 'es' : 'en'));
+  on('sayOver', () => go({ v: 'where' }));
+  on('sayBack', back);
+  root.querySelector('.gate')?.classList.add('urgent');   // the picture shrinks: the words are what matter here
+  window.scrollTo(0, 0);
+}
 /** What this is and how to begin. Shown first, unless the notes-page disguise is on and a vault already exists. */
 function showSplash(has: boolean) {
   lockShell(splashHtml(has, disguised()));
   $('begin').onclick = () => (has ? showUnlock() : showCreate());
+  $('say').onclick = () => showSay(() => showSplash(has));
   const hb = document.getElementById('haveBackup'); if (hb) hb.onclick = (e) => { e.preventDefault(); showCreate(); requestAnimationFrame(() => document.getElementById('rf')?.scrollIntoView()); };
   $<HTMLInputElement>('padMode').onchange = (e) => { const on = (e.target as HTMLInputElement).checked; setDisguised(on); document.title = on ? 'Scratchpad' : 'Deception Pass'; toast(on ? 'Next time this opens as a notepad' : 'Opens here from now on'); };
   let said = -1, hush = 0;

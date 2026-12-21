@@ -9,9 +9,11 @@ export type AiKind = 'ollama' | 'openai' | 'gemini';
 export interface AiConfig { kind: AiKind; baseUrl: string; model: string; apiKey: string }
 export const AI_PRESETS: Record<string, AiConfig> = {
   'Ollama (local)': { kind: 'ollama', baseUrl: 'http://localhost:11434', model: 'llama3.2', apiKey: '' },
-  'DeepSeek': { kind: 'openai', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', apiKey: '' },
-  'OpenAI-compatible (custom)': { kind: 'openai', baseUrl: 'http://localhost:1234/v1', model: '', apiKey: '' },
-  'Gemini': { kind: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash', apiKey: '' },
+  'DeepSeek Flash': { kind: 'openai', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash', apiKey: '' },
+  'DeepSeek V4 Pro': { kind: 'openai', baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-pro', apiKey: '' },
+  'OpenAI-compatible (custom, vLLM, LM Studio)': { kind: 'openai', baseUrl: 'http://localhost:1234/v1', model: '', apiKey: '' },
+  'Gemini 4 Argon': { kind: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-4-argon', apiKey: '' },
+  'Gemini 3.8 Flash': { kind: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-3.8-flash', apiKey: '' },
 };
 /** Parsed, not pattern-matched: `http://127.0.0.1:11434@evil.com` is evil.com with a username. */
 export function isLocal(c: AiConfig): boolean {

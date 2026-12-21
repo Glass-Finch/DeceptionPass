@@ -2,9 +2,10 @@
 
 A Glass Finch build by Maki. A locked place on your own phone for the things you may need to prove later. No account, no server, nothing sent anywhere. MIT licence.
 
-## What it does (2.4.1)
+## What it does (2.5.0)
 
 - **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
+- **Say This.** Rights cards for a stop, a knock, a protest or an arrest: one question at a time, then one line at a time, English and Spanish, no unlock needed.
 - **The deck.** You draw 5 of 24 question cards in an order. Each asks for a real memory and its sensory detail; your answers, lowercased, are the passphrase. A freehand passphrase is still allowed.
 - **Two vaults in one file.** One fixed 4 MiB container in IndexedDB. The same five cards with different answers open a second, separate vault. Nothing in the file shows whether it exists.
 - **Key hardening.** Argon2id (64 MiB x 3 where the device can take it, lower rungs if not), BLAKE3 key splitter, AES-256-GCM.
@@ -20,7 +21,7 @@ A Glass Finch build by Maki. A locked place on your own phone for the things you
 
 ```
 npm install
-npm test                             # 80 tests, including a red-team suite that builds and attacks the real app
+npm test                             # 87 tests, including a red-team suite that builds and attacks the real app
 npm run build && npm run preview     # http://localhost:4173
 ```
 
@@ -31,11 +32,11 @@ src/core/     bytes, keyring, container (two-vault file), deck (question cards),
 src/store/    kv.ts: the container and the remembered draw, two values in one IndexedDB store
 src/export/   ward.ts
 src/ai/       provider.ts
-src/ui/       boot, splash, main, cover (the notes page), lock, scene, triage, plays, app.css, cover.css
+src/ui/       boot, splash, saythis, main, cover (the notes page), lock, scene, triage, plays, app.css, cover.css
 src/art/      Maki's artwork and three typefaces, loaded only inside the app
 scripts/      art.mjs: fetches art and fonts at pinned versions and refuses anything whose hash is off
 tests/        unit tests and tests/redteam
-docs/         PLAN.md, USER-STORIES.md, HOLES.md (what is weak), INFLUENCES.md
+docs/         PLAN.md, USER-STORIES.md, STACK.md, HOLES.md (what is weak), INFLUENCES.md
 ```
 
 ## Credit

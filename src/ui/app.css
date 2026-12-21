@@ -139,6 +139,23 @@ details.hide{margin-top:1.6rem;border-top:1px solid rgba(237,237,252,.12);paddin
 details.hide code{font-family:var(--type);background:#07051a;padding:.05rem .35rem;border-radius:4px;color:var(--sun)}
 details.hide label{display:flex;gap:.6rem;align-items:flex-start;color:var(--star)}
 #veil.dark{background:var(--night)}
+/* Say This: big enough to read at arm's length, in a shaking hand */
+.urgent .hero .scene{height:84px}.urgent .mark{top:max(10px,env(safe-area-inset-top,0px))}.urgent .mark h1{font-size:1.25rem}.urgent .coords{display:none}
+.urgent .lockcard::before{display:none}.urgent .lockcard{padding-top:1rem}.urgent.gate::after{display:none}
+.choices{display:grid;gap:.6rem;margin:1rem 0 .6rem}
+.choice{font-family:var(--show);font-variation-settings:"SOFT" 100;font-size:1.35rem;line-height:1.15;text-align:left;color:var(--paper);background:var(--deep);border:0;border-left:8px solid var(--kc);border-radius:10px;padding:1.05rem 1rem;min-height:64px}
+.choice:active{transform:translateY(1px);background:var(--water)}
+.saylabel{font-family:var(--type);color:var(--fog)!important;font-size:.85rem!important;margin:1.1rem 0 .3rem!important}
+.saylines,.saydo,.saynever{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.saylines li{font-family:var(--show);font-variation-settings:"SOFT" 100;font-size:clamp(1.45rem,6.4vw,2rem);line-height:1.15;color:var(--paper);background:var(--deep);border-left:6px solid var(--sun);border-radius:6px;padding:.7rem .8rem}
+.saydo li,.saynever li{color:var(--star);padding-left:.8rem;border-left:3px solid var(--good)}
+.saynever li{border-left-color:var(--alarm)}
+.walkwhere{font-family:var(--type);color:var(--fog)!important;font-size:.85rem!important;margin:0 0 1rem!important}
+.walkwhen{color:var(--star)!important;font-size:1.05rem!important;line-height:1.4;margin:0 0 1rem!important}.walkwhen b{color:var(--fog);font-weight:400;font-family:var(--type)}
+.walksay{font-family:var(--show);font-variation-settings:"SOFT" 100;font-size:clamp(2rem,10vw,3.2rem)!important;line-height:1.08;color:var(--ink)!important;background:var(--sun);border-radius:10px;padding:1.2rem 1rem;margin:0 0 1.2rem!important;text-wrap:balance}
+.walksay.hush{background:var(--deep);color:var(--fog)!important}
+.walkbar{display:grid;grid-template-columns:1fr 2fr;gap:.6rem}.walkbar .act{min-height:56px;font-size:1.1rem}
+.sayfoot{font-size:.76rem!important;color:var(--fog)!important;opacity:.85;margin-top:1.4rem!important}
 @media (min-width:560px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* her own art, behind the knock only: all of it hangs off this stylesheet, which loads after the knock */
 .hero::after,.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;z-index:2;background:linear-gradient(90deg,var(--k1) 0 12.5%,var(--k2) 0 25%,var(--k3) 0 37.5%,var(--k4) 0 50%,var(--k5) 0 62.5%,var(--k6) 0 75%,var(--k7) 0 87.5%,var(--k8) 0)}
