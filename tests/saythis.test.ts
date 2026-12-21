@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SAY, WALK, sayHtml, walkHtml, whereHtml, whoHtml, route, cardAt } from '../src/ui/saythis';
+import { SAY, WALK, sayHtml, walkHtml, whereHtml, whoHtml, route, cardAt, PREP, prepHtml } from '../src/ui/saythis';
 
 describe('Say This', () => {
   it('has the same cards in both languages, in the same order', () => {
@@ -40,5 +40,11 @@ describe('Say This', () => {
     expect(sayHtml('es', 2)).toContain('lang="es"');
     expect(sayHtml('en', 2)).toContain('Slide the warrant under the door.');
     expect(sayHtml('en', 0)).not.toMatch(/<script/i);
+  });
+  it('has a getting-ready list of the same length in both languages, reachable from the first question', () => {
+    expect(PREP.es.items.length).toBe(PREP.en.items.length);
+    expect(PREP.en.items.length).toBeGreaterThanOrEqual(10);
+    expect(PREP.en.items.join(' ')).toMatch(/cash/); expect(PREP.en.items.join(' ')).toMatch(/Admit nothing/);
+    for (const lang of ['en', 'es'] as const) { expect(whereHtml(lang)).toContain('id="sayPrep"'); expect(prepHtml(lang)).toContain(PREP[lang].title); expect(prepHtml(lang)).not.toMatch(/<input/); }
   });
 });

@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what changed for the person using it, then what was checked.
 
+## 2.5.1 (2026-12-21)
+
+- Say This gains "Before you go out": a getting-ready list reached from the first question, in English and Spanish. Numbers on your arm, a list of who to call, an inventory of what you carry (photographed and sent to someone you trust), cash with a known amount, what to leave at home, admit nothing, one crime at a time, and what to ask for when property is taken. The list is Maki's, from her own losses at booking.
+- Nothing on that screen is stored: it sits outside the vault, so there are no tick boxes to leave behind.
+- Typography: Outfit for reading and buttons, Caveat for the cat and the hand-written lines, Special Elite only for sealed and typed text. Fraunces and Figtree removed.
+- 88 tests. Not yet checked: a lawyer's review, a native Spanish reader, a real phone.
+
 ## 2.5.0 (2026-12-21) Say This
 
 - **New room: Say This.** What to say when stopped, questioned, at the door, at a protest or in custody. It asks one

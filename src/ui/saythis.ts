@@ -170,6 +170,42 @@ export const WALK: Record<Lang, Record<string, Step[]>> = {
   },
 };
 
+/** Before anything happens: what to do at home so that an arrest costs you less. Maki's list, from her own losses. */
+export const PREP: Record<Lang, { title: string; lead: string; items: string[]; after: string }> = {
+  en: { title: 'Before you go out', lead: 'Do this at home, while nothing is wrong. Things taken at booking do not always come back.',
+    items: [
+      'Write a lawyer\'s number and a legal hotline number on your arm in marker. Paper and phones get taken. Skin does not.',
+      'Write down the names and numbers of the people you will want to call. Learn one of them by heart.',
+      'Leave a copy of those numbers with someone you trust.',
+      'Take stock of what you are carrying: how much cash, which cards, bus pass, keys, phone, medicine. Photograph it and send the photo to someone you trust.',
+      'Carry some cash, and know the exact amount.',
+      'Leave at home what you do not need today: spare cards, other people\'s papers, anything you could not bear to lose.',
+      'Keep medicine in its own bottle with your name on it.',
+      'Turn off face and fingerprint unlock. Use a passcode.',
+      'Tell someone where you are going and when you will check in. Agree what they do if you do not.',
+      'Decide now who collects the children and feeds the animals if you do not come home tonight.',
+      'Admit nothing. Not what you took, not what you drank, not what is in your bag. "I am going to remain silent" covers all of it.',
+      'One crime at a time. A stop is not the moment to add a second charge: no running, no fake name, no lying, no fighting, and nothing in your pockets that is a charge by itself.',
+    ],
+    after: 'If they take your things, ask for a written list of everything taken, with the cash counted in front of you. Check it against your own list. If something is missing, say so out loud and ask for that to be written down.' },
+  es: { title: 'Antes de salir', lead: 'Haga esto en casa, mientras todo está bien. Lo que le quitan al ficharle no siempre regresa.',
+    items: [
+      'Escriba en su brazo, con marcador, el número de un abogado y el de una línea legal. El papel y el teléfono se los quitan. La piel no.',
+      'Anote los nombres y números de las personas a quienes va a querer llamar. Apréndase uno de memoria.',
+      'Deje una copia de esos números con alguien de confianza.',
+      'Haga inventario de lo que lleva: cuánto efectivo, qué tarjetas, pase de autobús, llaves, teléfono, medicinas. Tómele una foto y mándela a alguien de confianza.',
+      'Lleve algo de efectivo y sepa la cantidad exacta.',
+      'Deje en casa lo que no necesita hoy: tarjetas de sobra, papeles de otras personas, cualquier cosa que no soportaría perder.',
+      'Lleve las medicinas en su frasco, con su nombre.',
+      'Apague el desbloqueo con cara y con huella. Use un código.',
+      'Avise a alguien adónde va y a qué hora se va a reportar. Acuerden qué hará esa persona si usted no se reporta.',
+      'Decida ahora quién recoge a los niños y da de comer a los animales si usted no vuelve esta noche.',
+      'No admita nada. Ni lo que tomó, ni lo que bebió, ni lo que lleva en la bolsa. "Voy a guardar silencio" lo cubre todo.',
+      'Un delito a la vez. Una parada no es el momento de sumar otro cargo: no corra, no dé un nombre falso, no mienta, no pelee, y no lleve en los bolsillos nada que sea un cargo por sí solo.',
+    ],
+    after: 'Si le quitan sus cosas, pida una lista escrita de todo lo que le quitaron, con el efectivo contado delante de usted. Compárela con su propia lista. Si falta algo, dígalo en voz alta y pida que lo anoten.' },
+};
+
 /** The questions asked first, one at a time, so nobody has to read a menu under pressure. */
 export type Place = 'street' | 'car' | 'door' | 'protest' | 'custody';
 export type Who = 'police' | 'ice' | 'unsure';
@@ -182,12 +218,12 @@ export function route(place: Place, who: Who): string {
 export const cardAt = (lang: Lang, id: string) => SAY[lang].findIndex((c) => c.id === id);
 
 const W = {
-  en: { where: 'Where are you right now?', who: 'Who is it?', say: 'Say this', doThis: 'Do', never: 'Do not', other: 'Español', back: 'Back', over: 'Start over', all: 'Read every card',
+  en: { where: 'Where are you right now?', who: 'Who is it?', say: 'Say this', doThis: 'Do', never: 'Do not', other: 'Español', back: 'Back', over: 'Start over', all: 'Read every card', prep: 'Not in trouble yet? Get ready first',
     places: { street: 'On the street', car: 'In a car', door: 'Home. Someone is at the door.', protest: 'At a protest', custody: 'Already in custody' },
     whos: { police: 'Police', ice: 'Immigration agents', unsure: 'I cannot tell' },
     walk: 'Take me through it, one line at a time', when: 'When', nothing: 'Say nothing.', next: 'Next', prev: 'Before', done: 'Done', more: 'What else to know',
     foot: 'General information drawn from guidance by the ACLU, the National Lawyers Guild and the Immigrant Legal Resource Center. Not legal advice, not yet reviewed by a lawyer for this app. Laws differ by state.' },
-  es: { where: '¿Dónde está ahora?', who: '¿Quién es?', say: 'Diga esto', doThis: 'Haga', never: 'No haga', other: 'English', back: 'Volver', over: 'Empezar de nuevo', all: 'Leer todas las tarjetas',
+  es: { where: '¿Dónde está ahora?', who: '¿Quién es?', say: 'Diga esto', doThis: 'Haga', never: 'No haga', other: 'English', back: 'Volver', over: 'Empezar de nuevo', all: 'Leer todas las tarjetas', prep: '¿Todavía no pasa nada? Prepárese',
     places: { street: 'En la calle', car: 'En un carro', door: 'En casa. Alguien está en la puerta.', protest: 'En una protesta', custody: 'Ya bajo custodia' },
     whos: { police: 'Policía', ice: 'Agentes de inmigración', unsure: 'No sé' },
     walk: 'Guíeme, una frase a la vez', when: 'Cuando', nothing: 'No diga nada.', next: 'Siguiente', prev: 'Anterior', done: 'Listo', more: 'Qué más saber',
@@ -202,13 +238,20 @@ export function whereHtml(lang: Lang): string {
   const w = W[lang];
   return `<div class="say" lang="${lang}"><h2>${w.where}</h2>
     <div class="choices">${(Object.keys(w.places) as Place[]).map((p, i) => `<button type="button" class="choice k${(i * 2) % 8 + 1}" data-place="${p}">${w.places[p]}</button>`).join('')}</div>
-    <button type="button" class="peek" id="sayAll">${w.all}</button>${tail(lang)}<p class="sayfoot">${w.foot}</p></div>`;
+    <button type="button" class="peek" id="sayPrep">${w.prep}</button><button type="button" class="peek" id="sayAll">${w.all}</button>${tail(lang)}<p class="sayfoot">${w.foot}</p></div>`;
 }
 /** Second question: who is it. */
 export function whoHtml(lang: Lang): string {
   const w = W[lang];
   return `<div class="say" lang="${lang}"><h2>${w.who}</h2>
     <div class="choices">${(Object.keys(w.whos) as Who[]).map((k, i) => `<button type="button" class="choice k${i * 3 + 2}" data-who="${k}">${w.whos[k]}</button>`).join('')}</div>${tail(lang, true)}</div>`;
+}
+/** The getting-ready list. No ticks are stored: this screen is outside the vault. */
+export function prepHtml(lang: Lang): string {
+  const p = PREP[lang];
+  return `<div class="say" lang="${lang}"><h2>${esc(p.title)}</h2><p class="note">${esc(p.lead)}</p>
+    <ul class="saydo prep">${p.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p class="note">${esc(p.after)}</p>${tail(lang, true)}<p class="sayfoot">${W[lang].foot}</p></div>`;
 }
 /** Every card as a list, for reading ahead of time. */
 export function allHtml(lang: Lang): string {

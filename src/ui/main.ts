@@ -5,7 +5,7 @@ import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
 import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
 import { splashHtml, disguised, setDisguised, CAT_SAYS } from './splash';
-import { whereHtml, whoHtml, allHtml, sayHtml, walkHtml, route, cardAt, SAY, WALK, type Lang, type Place, type Who } from './saythis';
+import { whereHtml, whoHtml, allHtml, prepHtml, sayHtml, walkHtml, route, cardAt, SAY, WALK, type Lang, type Place, type Who } from './saythis';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
@@ -478,7 +478,7 @@ async function boot() {
  * Say This. Reachable before unlocking: nobody types five memories with lights in the mirror.
  * It asks one thing at a time (where are you, who is it), then gives one line at a time.
  */
-type SayAt = { v: 'where' } | { v: 'who'; place: Place } | { v: 'all' } | { v: 'card'; at: number } | { v: 'walk'; at: number; step: number };
+type SayAt = { v: 'where' } | { v: 'who'; place: Place } | { v: 'all' } | { v: 'prep' } | { v: 'card'; at: number } | { v: 'walk'; at: number; step: number };
 function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en', at: SayAt = { v: 'where' }) {
   const go = (to: SayAt, l: Lang = lang) => showSay(back, l, to);
   const on = (id: string, fn: () => void) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
@@ -487,9 +487,12 @@ function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase(
     lockShell(whereHtml(lang));
     each('[data-place]', (b) => { const place = b.dataset.place as Place; place === 'custody' ? go({ v: 'walk', at: cardAt(lang, route(place, 'police')), step: 0 }) : go({ v: 'who', place }); });
     on('sayAll', () => go({ v: 'all' }));
+    on('sayPrep', () => go({ v: 'prep' }));
   } else if (at.v === 'who') {
     lockShell(whoHtml(lang));
     each('[data-who]', (b) => go({ v: 'walk', at: cardAt(lang, route(at.place, b.dataset.who as Who)), step: 0 }));
+  } else if (at.v === 'prep') {
+    lockShell(prepHtml(lang));
   } else if (at.v === 'all') {
     lockShell(allHtml(lang));
     each('[data-card]', (b) => go({ v: 'card', at: +b.dataset.card! }));
