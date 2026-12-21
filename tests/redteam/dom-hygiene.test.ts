@@ -62,8 +62,11 @@ describe('red-team: DOM and keyboard hygiene', () => {
     expect(bad).toEqual([]);
   });
 
-  it('browser storage is touched by the cover and nothing else', () => {
-    const bad = files.filter((f) => f.p !== 'src/ui/cover.ts' && /\b(localStorage|sessionStorage)\b/.test(f.s)).map((f) => f.p);
+  it('browser storage is touched only for the notes text and the one open-as-notes switch', () => {
+    const allowed = ['src/ui/cover.ts', 'src/ui/boot.ts', 'src/ui/splash.ts'];
+    const bad = files.filter((f) => !allowed.includes(f.p) && /\b(localStorage|sessionStorage)\b/.test(f.s)).map((f) => f.p);
+    const keys = new Set(files.flatMap((f) => [...f.s.matchAll(/'(scratchpad_[a-z0-9]+)'/g)].map((m) => m[1])));
+    expect([...keys].sort()).toEqual(['scratchpad_mode', 'scratchpad_v1']);
     expect(bad).toEqual([]);
   });
 });

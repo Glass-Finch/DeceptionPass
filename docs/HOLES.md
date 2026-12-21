@@ -1,17 +1,18 @@
-# Holes in the design, ranked by what they cost her
+# Holes in the design, ranked by what they cost the person using it
 
-1. **No duress vault.** If someone can make her unlock, V1 gives them everything. Highest-value next build: second phrase → decoy vault, both inside one constant-size blob.
-2. **No cover.** The tab says what it is. Needs a boring front (her `FuckTheSeahawks` trick): a notes app or a recipe page that becomes the lock screen on a gesture.
-3. **Web delivery.** See THREAT-MODEL #1. Needs a local/Tauri build or a pinned offline install.
-4. **Text only.** No photos, screenshots, audio or PDFs yet. Real evidence is mostly files. Needs sealed blobs with their own CIDs.
-5. **No outside time anchor.** The dossier says "self-reported" honestly, which is right and also weak in front of a judge. Needs OpenTimestamps with the batched, IP-safe flush.
-6. **One device.** No sync. Lose the device and the sealed rows are gone unless she exported. Shards rebuild the *key*, not the *data*.
-7. **Shard hand-off is copy-paste.** Needs QR and a printed card; later the Audio QUEENDOM dead-drop.
-8. **The Radar's taxonomy is six plays, hand-written.** Good enough to name a pattern; not the belief-tracking simulator Gemini specced.
-9. **No signatures.** Entries aren't signed by a device key yet, so two devices couldn't prove who wrote what. Blocks the Mint and the mesh.
-10. **Mint rule unsettled.** "First-seen wins" can't converge; needs the deterministic void-both or lowest-CID rule written into each currency's genesis.
-11. **Passphrase quality is a length floor.** A 12-character single word passes.
-12. **No recovery drill.** Nobody finds out their shards don't work until the day they need them.
+Built since this list was first written, and no longer holes: the second vault, the notes-page cover, the recovery drill, a real floor on passphrase quality.
+
+1. **The answers are only as secret as her life is.** See "The deck" at the bottom.
+2. **Web delivery.** Whoever serves the page can change it. Needs a signed offline install.
+3. **Text only.** No photos, screenshots, audio or PDFs. Real evidence is mostly files.
+4. **No outside time anchor.** Receipt times are self-reported until timestamp anchoring ships.
+5. **One device, no sync.** Shards rebuild the key, not the data. Keep a backup file.
+6. **Shard hand-off is copy and paste.** Needs QR and a printed card.
+7. **Opens by name by default.** As of 2.3.0 the first screen says what this is. The notes page is a switch the person has to find and turn on. That was a choice: a tool people can understand in ten seconds over a tool that hides from its own user.
+8. **The way through the notes page is printed on the splash page.** Anyone who has opened this tool once knows it. A knock the person chooses for herself would fix that.
+9. **No offline install yet.** No service worker or manifest.
+10. **The Radar is six hand-written plays.**
+11. **No signatures on entries**, so two devices could not prove who wrote what.
 
 ## Red-team suite (tests/redteam), what it proves and what it does not
 
@@ -19,17 +20,15 @@ Runs on every `npm test`. It builds the real app and attacks it.
 
 - **DOM hygiene.** Every text field carries autocomplete/autocorrect/autocapitalize/spellcheck off plus the 1Password, LastPass and Bitwarden ignore flags. No secret in any `data-*` attribute, no API key in markup, no console output, browser storage touched by the cover only.
 - **Residue before the knock.** What the browser loads before anyone types the knock (the page and its static imports) must not contain deception, duress, shamir, ledger, ward, sqlite, opfs or the knock. Title is "Scratchpad". Every shipped file is a bare 8-character hash. No source maps. Lock, database, pool and backup names are neutral.
-- **Knock.** Stored as a keyed hash, not a string.
+- **Knock.** Stored as a keyed hash in everything the notes page loads. It is printed in the clear on the splash page, inside the app chunk.
 
 Known limits, stated plainly:
 - The knock is a short phrase, so its hash can be confirmed by anyone who guesses it. It stops grep, not effort.
-- `deception-pass:*` key-derivation contexts remain in the vault chunk. Renaming them changes every key and hash, so it waits for the V2 migration. The suite pins the exact list so no new one can slip in.
 - After the knock the vault code loads and is visible in the Network tab. That is expected.
 - Chrome and iOS can still offer to save a password-type field whatever the attributes say. The attributes are requests, not guarantees.
 - Exported files keep their real names (`evidence-PLAIN.ward`). A stranger browsing Downloads sees those.
 - Renaming the storage names orphaned any vault made by the earlier build in the same browser profile. Restore from a backup or shards.
-- Not yet covered: unlock timing parity, container size and entropy, decoy isolation. They need `duress.ts` merged first.
-- The dead-man lock reloads back to the cover. Its timers are not browser-tested.
+- The idle lock is unit-tested on a fake clock and browser-tested for the hidden-tab case, not for the full idle wait.
 
 ## V2 container (src/core/container.ts), what changed and what is still open
 
@@ -69,13 +68,13 @@ Still open, stated plainly:
 - **Someone who has lived with you knows your answers.** That is the threat this tool exists for, and memory
   questions are exactly what a partner can answer. The screen says to pick cards they could not answer and to lie
   consistently. It cannot check that you did.
-- **Short answers are weak.** Five answers must total 28 characters with at least 3 each and no repeats. That floor
-  stops "yes / no / cat", not a patient guesser who knows you. Argon2id at 64 MiB makes each guess slow; it does not
+- **Short answers are weak.** Five answers must total 40 characters with at least 5 each, no repeats and no slashes.
+  That floor stops "yes / no / cat", not a patient guesser who knows you. Argon2id at 64 MiB makes each guess slow; it does not
   make a guessable answer unguessable.
 - **The draw is stored in the clear.** Five card numbers sit beside the vault so the unlock screen can ask the right
   questions. Anyone who gets behind the knock sees which five questions you chose. They are the same five whether one
   vault exists or two, so they say nothing about a second vault. They are not in a backup file.
-- **Choosing 5 of 24 in order adds about 22 bits only on a device that has forgotten the draw**, and none on one that
+- **Choosing 5 of 36 in order adds about 25 bits only on a device that has forgotten the draw**, and none on one that
   remembers it. Do not count on it.
 - **Lowercasing gives up a little.** Capitals no longer add anything. That was traded for not locking people out.
 - **Old vaults cost a second try.** A phrase with capitals is tried folded, then as typed. A wrong guess with capitals
@@ -83,3 +82,16 @@ Still open, stated plainly:
 - **No pictures made by an outside AI from your answers.** The answers are the key; sending them anywhere would hand
   the key to a stranger. Any card art has to be drawn on the device.
 - **No custom questions yet.** A question you write yourself would be stored in the clear and tends to contain the answer.
+- **Twenty of the 36 cards ask about your real life.** A new draw must include at least 3 of the 16 made-up-answer
+  cards, and the screen says to rename every real person. Nothing can check that the made-up answers are not real ones.
+- **The stored draw shrinks the search.** On a device that remembers the draw, a guesser knows exactly which five
+  questions to work on.
+- **Cover answers sit on the same five cards.** A cover vault answered in the same voice, with the same names, reads as
+  a cover.
+- **A wrong guess containing capitals takes two key runs, any other wrong guess one.** That tells a stopwatch whether
+  the guess had capitals, which the guesser already knows. It goes away when exact-case vaults are retired.
+- **Opening and failing do different work after the key run** (unpacking against a dummy decrypt). Someone timing the
+  page can tell a hit from a miss, which the screen shows anyway.
+- **Shrunk images are now checked.** `scripts/art.mjs` pins the hash of each image after shrinking as well as before.
+  The image tool is still installed at build time without a lockfile entry.
+- **Browser caches keep the app's files after a lock.** Clearing the resource log does not clear the cache.

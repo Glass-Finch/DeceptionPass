@@ -10,6 +10,8 @@ const ART = [
 ];
 mkdirSync('src/art', { recursive: true });
 let sharp; // only loaded on a host that has to rebuild the art: `npm i --no-save sharp` first
+// What the shrunk files must hash to. sharp is pinned, so the same input gives the same bytes; anything else stops the build.
+const MADE = { 'ink.webp': '5b88a8aa23cd1e6aa57eb660e6e6690e01482d03672f186d9c7ba55a662eb9a3', 'door.webp': '5c214ac2d594ceda72331531c49b8557d5a240d815b1b15f6a0a695a0ca87364', 'save.webp': '2249e2a1807f6706cfe51994a91dc528d4f7ac28abfafafee485df8ac280290d' };
 for (const [path, sha, out, width, quality, grey] of ART) {
   if (existsSync('src/art/' + out)) continue;
   sharp ??= (await import('sharp')).default;
@@ -20,7 +22,9 @@ for (const [path, sha, out, width, quality, grey] of ART) {
   if (got !== sha) throw new Error(`art: ${path} does not match its pinned hash`);
   let img = sharp(buf).resize({ width });
   if (grey) img = img.greyscale();
-  await img.webp({ quality }).toFile('src/art/' + out);
+  const made = await img.webp({ quality }).toBuffer();
+  if (createHash('sha256').update(made).digest('hex') !== MADE[out]) throw new Error(`art: ${out} came out different from the pinned result`);
+  writeFileSync('src/art/' + out, made);
   console.log('art:', out);
 }
 

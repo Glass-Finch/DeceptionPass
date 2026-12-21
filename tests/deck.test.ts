@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CARDS, DRAW, fold, phraseFrom, weakness, packDraw, unpackDraw } from '../src/core/deck';
+import { CARDS, DRAW, INVENTED, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../src/core/deck';
 import { createContainer, unlock } from '../src/core/container';
 
 const A = ['Cherry chapstick', 'the DOG ate it', 'bleach and oranges', 'I KNOW ABOUT THE HONEY', 'Sir Reginald Beans III'];
@@ -25,9 +25,29 @@ describe('the deck', () => {
   it('refuses thin answers and says why', () => {
     expect(weakness(A)).toBeNull();
     expect(weakness(A.slice(0, 4))).toMatch(/all 5/);
-    expect(weakness(['ok', ...A.slice(1)])).toMatch(/too short/);
+    expect(weakness(['okay', ...A.slice(1)])).toMatch(/too short/);
+    expect(weakness(['salt / pepper', ...A.slice(1)])).toMatch(/slashes/);
     expect(weakness([A[0], A[0].toUpperCase(), ...A.slice(2)])).toMatch(/same answer/);
-    expect(weakness(['red', 'blue', 'cat', 'dog', 'yes'])).toMatch(/little more/);
+    expect(weakness(['reddish', 'bluey', 'a cat', 'a dog', 'yes ok'])).toMatch(/little more/);
+  });
+  it('with slashes refused, two different sets of answers can never make the same passphrase', () => {
+    expect(weakness(['a / b', 'ccccc', 'ddddd', 'eeeee', 'fffff'])).not.toBeNull();
+  });
+  it('a new draw must lean on made-up cards, which a partner cannot know', () => {
+    expect([...INVENTED].every((i) => i < CARDS.length)).toBe(true);
+    expect(thinDraw([0, 1, 2, 4, 5])).toMatch(/3 more starred cards/);
+    expect(thinDraw([0, 1, 3, 16, 5])).toMatch(/1 more starred card$/);
+    expect(thinDraw([0, 1, 3, 16, 19])).toBeNull();
+    expect(thinDraw([3, 16])).toMatch(/Pick 3 more/);
+  });
+  it('the first 24 cards keep their numbers, so a draw remembered before the deck grew still asks the right questions', () => {
+    expect(CARDS[0]).toMatch(/first kiss/); expect(CARDS[16]).toMatch(/moon owes/); expect(CARDS[23]).toMatch(/boat/);
+  });
+  it('a freehand passphrase has a floor too', () => {
+    expect(thin('aaaaaaaaaaaa')).not.toBeNull();
+    expect(thin('aaaa aaaa aaaa aaaa')).toMatch(/repeats/);
+    expect(thin('correcthorsebattery')).toMatch(/three words/);
+    expect(thin('the lemon fell in the cornfield')).toBeNull();
   });
   it('the remembered draw is five distinct card numbers and nothing else', () => {
     const d = [3, 17, 0, 9, 22];

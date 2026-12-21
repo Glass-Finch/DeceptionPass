@@ -5,8 +5,10 @@
  * Nothing here is secret. The cards and which ones you drew are only a reminder; the answers are the key.
  */
 export const DRAW = 5;
-export const MIN_ANSWER = 3;
-export const MIN_TOTAL = 28;
+export const MIN_ANSWER = 5;
+export const MIN_TOTAL = 40;
+/** At least this many of the drawn cards must be ones whose answer is made up on the spot. */
+export const MIN_INVENTED = 3;
 
 export const CARDS: readonly string[] = [
   'Your first kiss. Not who. What it tasted like.',
@@ -33,7 +35,28 @@ export const CARDS: readonly string[] = [
   'A rule from the house you grew up in that made no sense.',
   'The first thing you ever bought with your own money.',
   'What you would name a boat if nobody could stop you.',
+  // From here on every card is answered by making something up. Nobody who has lived with you can know these.
+  'The name of the horse you do not own, and its worst habit.',
+  'What the crows are saying about you, word for word.',
+  'The title of the country song about your left shoe.',
+  'What you would whisper to a vending machine to make it love you.',
+  'The law you would pass first as queen of a very small island.',
+  'What the ghost in your microwave wants, exactly.',
+  'Your wrestling name and your finishing move.',
+  'The sandwich you would name after your worst enemy, and what is in it.',
+  'What you told the ocean the last time it asked.',
+  'The secret ingredient in a soup nobody should eat.',
+  'What your shadow does when you are not looking.',
+  'The first line of the apology the raccoons owe you.',
 ];
+/** Cards whose answers come out of your head, not out of your life. */
+export const INVENTED: ReadonlySet<number> = new Set([3, 16, 19, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]);
+/** Why a draw will not do when making a vault, or null when it will. */
+export function thinDraw(draw: readonly number[]): string | null {
+  if (draw.length !== DRAW) return `Pick ${DRAW - draw.length} more`;
+  const made = draw.filter((c) => INVENTED.has(c)).length;
+  return made < MIN_INVENTED ? `Swap in ${MIN_INVENTED - made} more starred card${MIN_INVENTED - made > 1 ? 's' : ''}` : null;
+}
 
 /** Lowercase, compatibility-folded, outer space trimmed, inner runs of space made one. */
 export const fold = (s: string): string => s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -45,6 +68,7 @@ export const phraseFrom = (answers: readonly string[]): string => answers.map(fo
 export function weakness(answers: readonly string[]): string | null {
   const a = answers.map(fold);
   if (a.length !== DRAW) return `Answer all ${DRAW} cards.`;
+  if (a.some((x) => x.includes('/'))) return 'Leave slashes out of your answers.';
   if (a.some((x) => x.length < MIN_ANSWER)) return 'One of those answers is too short to count. Give it a few more letters.';
   if (new Set(a).size !== a.length) return 'Two cards have the same answer. Make them different.';
   if (a.join('').length < MIN_TOTAL) return 'Say a little more. Whole thoughts beat single words.';
@@ -57,4 +81,12 @@ export function unpackDraw(v: unknown): number[] | null {
   if (!(v instanceof Uint8Array) || v.length !== DRAW) return null;
   const d = [...v];
   return d.every((i) => i < CARDS.length) && new Set(d).size === DRAW ? d : null;
+}
+
+/** Why a freehand passphrase will not do, or null when it will. Takes the folded phrase. */
+export function thin(phrase: string): string | null {
+  if (phrase.length < 16) return 'Make it longer: a whole phrase, not a word.';
+  if (phrase.split(' ').length < 3) return 'Use at least three words.';
+  if (new Set(phrase.replace(/ /g, '')).size < 8) return 'That repeats itself too much. Use more different letters.';
+  return null;
 }

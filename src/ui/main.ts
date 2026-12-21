@@ -3,7 +3,8 @@ import { calibrate, fingerprints, zeroRing, type Keyring } from '../core/keyring
 import { createContainer, unlock, openWithDk, saveSlot, rewrapSlot, kdfOf, isContainer, SIZE } from '../core/container';
 import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
-import { CARDS, DRAW, fold, phraseFrom, weakness, packDraw, unpackDraw } from '../core/deck';
+import { CARDS, DRAW, INVENTED, MIN_INVENTED, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
+import { splashHtml, disguised, setDisguised } from './splash';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
@@ -24,7 +25,6 @@ const freshState = (): State => ({ nodes: [], branches: { cur: 'main', b: { main
 const today = () => { const d = new Date(), z = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };   // local date, not UTC
 let nodes: Stored[] = [], branches: Branches = { cur: 'main', b: { main: { name: 'main', tip: null } } };
 let recs: Rec[] = [], ai: AiConfig | null = null, checks: string[] = [], tab = 'ledger';
-const MIN_PHRASE = 12;
 /** The cards drawn on this device, when it remembers them. Card numbers only. */
 let drawn: number[] | null = null;
 /** Kept on every text field: phone keyboards and password managers must not learn passphrase words. */
@@ -66,7 +66,7 @@ async function addNode(kind: string, text: string, tags: string) {
 
 /* ---------- lock screens ---------- */
 function lockShell(inner: string) {
-  document.title = 'Scratchpad';
+  document.title = disguised() ? 'Scratchpad' : 'Deception Pass';
   root.innerHTML = `<div class="gate"><div class="hero">${scene('hero')}<div class="mark"><h1>Deception Pass</h1><p class="coords">48°24′N 122°39′W</p></div></div>
     <div class="wrap"><div class="lockcard">${inner}</div></div></div>`;
   wirePeek();
@@ -80,15 +80,16 @@ const answersOf = (p: string) => Array.from({ length: DRAW }, (_, i) => $<HTMLIn
 const clearAnswers = (p: string) => { for (let i = 0; i < DRAW; i++) $<HTMLInputElement>(p + i).value = ''; };
 
 /** Step one of making a vault, and the way back in when this device has forgotten the draw: pick cards, in order. */
-function showDeck(title: string, lead: string, done: (draw: number[]) => void, back?: [string, () => void]) {
+function showDeck(title: string, lead: string, done: (draw: number[]) => void, back?: [string, () => void], strict = false) {
   const draw: number[] = [];
   lockShell(`<h2>${title}</h2><p>${lead}</p>
-    <div class="deck" id="deck">${CARDS.map((q, i) => `<button type="button" class="qcard k${(i % 8) + 1}" data-c="${i}"><i></i><span>${esc(q)}</span></button>`).join('')}</div>
+    <div class="deck" id="deck">${CARDS.map((q, i) => `<button type="button" class="qcard k${(i % 8) + 1}${INVENTED.has(i) ? ' made' : ''}" data-c="${i}"><i></i><span>${esc(q)}</span></button>`).join('')}</div>
     <button class="act full" id="go" disabled>Pick ${DRAW} cards</button>
     <div class="alt">${back ? `<a href="#" id="bk">${back[0]}</a>` : ''}</div>`);
   const paint = () => {
     root.querySelectorAll<HTMLElement>('.qcard').forEach((b) => { const n = draw.indexOf(+b.dataset.c!); b.classList.toggle('on', n >= 0); b.querySelector('i')!.textContent = n >= 0 ? String(n + 1) : ''; });
-    const g = $<HTMLButtonElement>('go'); g.disabled = draw.length !== DRAW; g.textContent = draw.length === DRAW ? 'These are my cards' : `Pick ${DRAW - draw.length} more`;
+    const why = strict ? thinDraw(draw) : draw.length === DRAW ? null : `Pick ${DRAW - draw.length} more`;
+    const g = $<HTMLButtonElement>('go'); g.disabled = !!why; g.textContent = why ?? 'These are my cards';
   };
   $('deck').onclick = (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.qcard'); if (!b) return;
@@ -101,8 +102,8 @@ function showDeck(title: string, lead: string, done: (draw: number[]) => void, b
 }
 
 function showCreate() {
-  showDeck('Draw your five', `Pick ${DRAW} cards in the order you want to be asked. Your answers, in that order, become the key. Pick ones nobody who has lived with you could answer, and feel free to lie, as long as you lie the same way every time. Capitals do not matter.`,
-    showAnswers, ['Write my own passphrase instead', showCreatePlain]);
+  showDeck('Draw your five', `Pick ${DRAW} cards in the order you want to be asked. Your answers, in that order, become the key. Starred cards are answered by making something up, so nobody who has lived with you can know them: pick at least ${MIN_INVENTED}. On the others, change every real name to an invented one, and answer the same way every time. Capitals do not matter.`,
+    showAnswers, ['Write my own passphrase instead', showCreatePlain], true);
   const alt = root.querySelector('.alt')!;
   alt.insertAdjacentHTML('beforeend', `<label class="fld" for="rf">Or restore from a backup file</label><input type="file" id="rf" aria-label="Backup file"><div class="err" id="err"></div>`);
   wireRestore();
@@ -168,9 +169,9 @@ function showCreatePlain() {
   $('bk').onclick = (e) => { e.preventDefault(); showCreate(); };
   $('f').addEventListener('submit', async (e) => {
     e.preventDefault(); const v = (id: string) => fold($<HTMLInputElement>(id).value); const a = v('p1'), q = v('q1');
-    if (a.length < MIN_PHRASE) return void ($('err').textContent = 'Make it a whole phrase, not a word.');
+    if (thin(a)) return void ($('err').textContent = thin(a));
     if (a !== v('p2')) return void ($('err').textContent = "Those two don't match.");
-    if (q && q.length < MIN_PHRASE) return void ($('err').textContent = 'Second passphrase: make it a whole phrase too.');
+    if (q && thin(q)) return void ($('err').textContent = 'Second passphrase: ' + thin(q));
     if (q && q !== v('q2')) return void ($('err').textContent = "The second passphrases don't match.");
     if (q && q === a) return void ($('err').textContent = 'The two passphrases must be different.');
     await make(a, q || null, null);
@@ -225,7 +226,7 @@ function showRecover() {
     if (new Set(sh.map((s) => s.x)).size !== sh.length) return void (err.textContent = 'Two of those are the same shard.');
     if (sh.length < k) return void (err.textContent = `This split needs ${k} shards. You pasted ${sh.length}.`);
     const a = fold($<HTMLInputElement>('p1').value), b = fold($<HTMLInputElement>('p2').value);
-    if (a.length < MIN_PHRASE) return void (err.textContent = 'New passphrase: make it a whole phrase.');
+    if (thin(a)) return void (err.textContent = 'New passphrase: ' + thin(a));
     if (a !== b) return void (err.textContent = "The new passphrases don't match.");
     let dk: Uint8Array;
     try { dk = combine(sh.slice(0, k)); } catch { return void (err.textContent = "Those shards don't fit together. Check that they come from the same set."); }
@@ -237,7 +238,7 @@ function showRecover() {
       if (taken) { dk.fill(0); busy(false); return void (err.textContent = 'Choose a different passphrase.'); }
       blob = await rewrapSlot(blob!, found.slot, dk, a, { onProgress: prog }); await storeBlob(blob); await storeDraw(null); drawn = null;
       adopt(found); app(); toast('Vault rebuilt from shards');
-    } catch { busy(false); err.textContent = "Couldn't re-seal the vault."; }
+    } catch { dk.fill(0); busy(false); err.textContent = "Couldn't re-seal the vault."; }
   });
 }
 
@@ -435,16 +436,16 @@ function drawExport() {
 /* ---------- lock and boot ---------- */
 let guard: DeadMan | null = null, releaseTabLock: (() => void) | null = null;
 /** A still picture of the notes page goes over everything the moment the tab is hidden, so the app switcher photographs groceries. */
-function veil(on: boolean) { const v = $('veil'); if (on) { v.innerHTML = coverStill(); v.hidden = false; } else { v.hidden = true; v.innerHTML = ''; } }
+function veil(on: boolean) { const v = $('veil'); if (on) { v.innerHTML = disguised() ? coverStill() : ''; v.classList.toggle('dark', !disguised()); v.hidden = false; } else { v.hidden = true; v.innerHTML = ''; } }
 /** No page reload: that needs the network, and offline it would land on an error page instead of the cover. */
 function lockNow() {
   zeroRing(ring); ring = null; blob = null;
   ({ nodes, branches, recs, ai } = freshState()); checks = []; drill = null; tab = 'ledger';
   guard?.detach(); guard = null; clearInterval(clock);
-  releaseTabLock?.(); releaseTabLock = null;                    // an idle notes page holds no lock
+  if (disguised()) { releaseTabLock?.(); releaseTabLock = null; }   // an idle notes page holds no lock; the splash keeps it, so a second tab is still refused
   try { performance.clearResourceTimings(); } catch { /* best effort */ }
   root.innerHTML = ''; $('toast').textContent = ''; veil(false);
-  mountCover(root, start);
+  if (disguised()) mountCover(root, start); else void start();
 }
 async function boot() {
   lockShell('<p>Opening storage…</p>');
@@ -457,9 +458,17 @@ async function boot() {
   try { blob = await loadBlob(); } catch { return fatal('This browser will not give durable storage here, so nothing can be sealed.'); }
   try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
   try { drawn = unpackDraw(await loadDraw()); } catch { drawn = null; }
-  isContainer(blob) ? showUnlock() : showCreate();
+  const has = isContainer(blob);
+  if (has && disguised()) showUnlock(); else showSplash(has);
 }
-/** Called by the cover once the knock is typed. */
+/** What this is and how to begin. Shown first, unless the notes-page disguise is on and a vault already exists. */
+function showSplash(has: boolean) {
+  lockShell(splashHtml(has, disguised()));
+  $('begin').onclick = () => (has ? showUnlock() : showCreate());
+  const hb = document.getElementById('haveBackup'); if (hb) hb.onclick = (e) => { e.preventDefault(); showCreate(); requestAnimationFrame(() => document.getElementById('rf')?.scrollIntoView()); };
+  $<HTMLInputElement>('padMode').onchange = (e) => { const on = (e.target as HTMLInputElement).checked; setDisguised(on); toast(on ? 'Next time this opens as a notes page' : 'Opens here from now on'); };
+}
+/** Called on load, or by the notes page once the knock is typed. */
 export async function start() {
   guard?.detach(); guard = attachDeadManLock(lockNow, veil);
   await boot();

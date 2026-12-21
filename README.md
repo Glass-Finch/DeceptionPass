@@ -1,45 +1,50 @@
 # Deception Pass
 
-A Glass Finch build. A sealed, local-first vault for evidence and for the things you'd need if everything else were gone. No account, no server. *The record is the resurrection.*
+A Glass Finch build by Maki. A locked place on your own phone for the things you may need to prove later. No account, no server, nothing sent anywhere. MIT licence.
 
-## What V1 does (all of it exercised in a real browser, see "Checked")
+## What it does (2.3.0)
 
-- **Passphrase of real words.** Argon2id hardens it (64 MiB × 3 where the device can take it, measured first, weaker rungs only if it can't). The phrase is never stored.
-- **Ledger.** Receipts sealed and named by the BLAKE3 hash of their exact contents, on forkable timelines, with a lamport clock and gematria tags. One button re-verifies every hash.
-- **Vault.** Logins, medical ID, emergency contacts, documents, an "if I'm gone" letter. Secrets hidden until asked for.
-- **Radar.** Six plays with next moves and counters. Optionally a model reads a pasted message: local Ollama (Llama, DeepSeek-R1…), any OpenAI-compatible endpoint (DeepSeek, OpenRouter, LM Studio), or Gemini. The screen says plainly when text will leave the device. The model proposes; nothing is logged until you press the button.
-- **Shards.** The data key cut k-of-n (Shamir, GF(256)). k shards rebuild the vault without the passphrase and set a new one.
-- **Anchor & Export.** Order-independent anchor root; a `.ward` zip (print-ready record + raw entries anyone can re-hash), plain or sealed under its own passphrase; a backup of the sealed database file.
-- **Storage.** One fixed 4 MiB container in IndexedDB. The disk only ever holds ids and sealed envelopes. One tab at a time.
+- **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
+- **The deck.** You draw 5 of 36 odd question cards in an order; your answers, lowercased, are the passphrase. At least 3 of the 5 must be made-up-answer cards. A freehand passphrase is still allowed.
+- **Two vaults in one file.** One fixed 4 MiB container in IndexedDB. The same five cards with different answers open a second, separate vault. Nothing in the file shows whether it exists.
+- **Key hardening.** Argon2id (64 MiB x 3 where the device can take it, lower rungs if not), BLAKE3 key splitter, AES-256-GCM.
+- **Ledger.** Receipts named by the BLAKE3 hash of their contents, chained, on forkable timelines. One button re-checks every hash.
+- **Vault.** Logins, medical ID, emergency contacts, documents, a letter. Secrets hidden until asked for.
+- **Check.** Twenty-four things on a phone and its accounts that could be giving a location away.
+- **Radar.** Six manipulation plays with counters. Optionally a model reads a pasted message (local Ollama, or a remote endpoint you choose).
+- **Shards.** The data key cut k-of-n (Shamir). k shards rebuild the vault and set a new passphrase. A practice drill uses a throwaway key.
+- **Export.** An anchor root, a `.ward` evidence bundle (plain or sealed), and a backup of the whole container.
+- **Locks itself** after a minute or two idle, and the moment the tab is hidden.
 
 ## Run it
 
 ```
 npm install
-npm test          # 18 tests
-npm run build && npm run preview    # http://localhost:4173
+npm test                             # 80 tests, including a red-team suite that builds and attacks the real app
+npm run build && npm run preview     # http://localhost:4173
 ```
 
 ## Layout
 
 ```
-src/core/     bytes, keyring (Argon2id + BLAKE3 splitter), envelope (AES-GCM), shamir, ledger
-src/store/    kv.ts: the whole container as one IndexedDB value
-src/export/   ward.ts (.ward bundle, plain and sealed)
-src/ai/       provider.ts (ollama | openai-compatible | gemini)
-src/ui/       main.ts, plays.ts, style.css
-docs/         HOLES.md, INFLUENCES.md
-THREAT-MODEL.md
+src/core/     bytes, keyring, container (two-vault file), deck (question cards), shamir, ledger, envelope, kenny (drill), text-stego (library only)
+src/store/    kv.ts: the container and the remembered draw, two values in one IndexedDB store
+src/export/   ward.ts
+src/ai/       provider.ts
+src/ui/       boot, splash, main, cover (the notes page), lock, scene, triage, plays, app.css, cover.css
+src/art/      Maki's artwork and three typefaces, loaded only inside the app
+scripts/      art.mjs: fetches art and fonts at pinned versions and refuses anything whose hash is off
+tests/        unit tests and tests/redteam
+docs/         HOLES.md (what is weak), INFLUENCES.md
 ```
 
 ## Credit
 
-Storage bridge and exporter started from Gemini's drafts; the fixes applied are listed at the top of each file. Shamir, keyring, ledger, vault and UI are Frank's. The device-phasing, decoy rooms, mirrors and watchtower this grows toward are Maki's, from `Glass-Finch/fl-domain-site`.
+Design, art and direction: Maki. Artwork comes from her repository `Glass-Finch/fl-domain-site`. Code: Frank (Claude). Review and several first drafts: Gemini; where a file started from a Gemini draft it says so at the top.
 
-## Checked
+## Checked, and not
 
-Chromium run against the production build: create vault (2.7 s at 64 MiB × 3), seal receipts and a login, cut 5 shards, verify chain, download plain and sealed bundles, download the database backup and confirm neither the receipt text nor the secret appears in its bytes, second tab refused, reload, wrong phrase refused, right phrase opens with the same root, 2 shards refused, 3 shards recover everything under a new phrase, old phrase then refused. Zero console errors.
+Checked in Chromium at phone size against the production build: see CHANGELOG.md for each release.
+**Not checked:** a real iPhone, Safari, Firefox, Android; the model endpoints against live keys.
 
-**Not checked:** Safari and Firefox; phones; the three model endpoints against live keys (request shapes are written to their documented APIs and the parser is tested, but no real call has been made).
-
-What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/HOLES.md](docs/HOLES.md).
+What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/HOLES.md](docs/HOLES.md). Who it does and does not stop: [THREAT-MODEL.md](THREAT-MODEL.md).

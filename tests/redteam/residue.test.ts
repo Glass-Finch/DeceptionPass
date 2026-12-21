@@ -50,7 +50,10 @@ describe('red-team: residue a stranger can read in DevTools', () => {
   it('no artwork or typeface is fetched before the knock, and what ships carries no metadata', () => {
     const early = entryClosure().filter((f) => /\.(webp|woff2)/.test(text(f))).map(rel);
     expect(early).toEqual([]);
-    const tagged = all.filter((p) => p.endsWith('.webp')).filter((p) => /EXIF|XMP |ICCP/.test(text(p))).map(rel);
+    // walk the RIFF chunks properly: a string scan over binary can miss or invent a tag
+    const chunks = (p: string) => { const b = readFileSync(p), ids: string[] = []; for (let o = 12; o + 8 <= b.length; ) { ids.push(b.toString('latin1', o, o + 4)); o += 8 + b.readUInt32LE(o + 4) + (b.readUInt32LE(o + 4) & 1); } return ids; };
+    const tagged = all.filter((p) => p.endsWith('.webp')).filter((p) => chunks(p).some((id) => ['EXIF', 'XMP ', 'ICCP'].includes(id))).map(rel);
+    expect(all.filter((p) => p.endsWith('.webp')).every((p) => chunks(p).length > 0)).toBe(true);
     expect(tagged).toEqual([]);
   });
 
@@ -76,8 +79,10 @@ describe('red-team: residue a stranger can read in DevTools', () => {
     expect(bad).toEqual([]);
   });
 
-  it('the knock is not stored as a readable string anywhere', () => {
-    const bad = all.filter((p) => isText(p) && text(p).includes('::open')).map(rel);
+  it('nothing the notes page loads holds the knock as a readable string', () => {
+    // The knock is now told to the person on the splash page, which sits in the lazy chunk. A reader of that
+    // chunk can find it. What must stay true: the notes page and everything it loads never spell it out.
+    const bad = entryClosure().filter((p) => text(p).includes('::open')).map(rel);
     expect(bad).toEqual([]);
   });
 

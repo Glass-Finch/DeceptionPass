@@ -2,6 +2,41 @@
 
 Newest first. Each entry says what changed for the person using it, then what was checked.
 
+## 2.3.0 (2026-12-21) The front door
+
+**Getting in**
+- Opens on a splash page: what this is, three plain promises, and a walkthrough for someone new or someone
+  coming back. The notes-page front is now a switch on that page ("If someone checks your phone"), off by default.
+- With the switch off, Lock returns to the splash page and the tab says Deception Pass. With it on, everything
+  behaves as before: the tab says Scratchpad, nothing of the app loads until the knock, Lock returns to the notes page.
+
+**After Gemini's review of 2.2.0** (each claim checked against the code before changing anything)
+- The deck grew from 24 to 36 cards. The 12 new ones, and 4 of the old, are answered by making something up; they
+  carry a star. A new draw must include at least 3 starred cards. Old card numbers did not move.
+- Floors raised: each answer at least 5 characters, 40 in total. Slashes are refused inside an answer, so two
+  different sets of answers can no longer produce the same passphrase.
+- Freehand passphrases have a real floor: 16 characters, three words, eight different letters. Before, twelve of
+  the same letter passed.
+- Shard recovery now wipes the rebuilt key if re-sealing fails.
+- The build checks the hash of each image after shrinking, not only before.
+- The metadata test walks the image file's chunks instead of scanning it as text.
+- README, THREAT-MODEL and HOLES rewritten; they were still describing the first version.
+- Not changed, with reasons in docs/HOLES.md: the two-try unlock for old exact-case vaults, the name on the screen
+  after opening, hit-versus-miss work after the key run.
+
+**Fixed on the way**
+- Locking from the splash-first flow said "already open in another tab", because the tab lock was dropped and
+  re-taken in the same breath. The browser test caught it before release.
+
+**Checked**
+- 80 tests pass. Phone-size browser run of both modes: splash first, card rule refuses five memory cards, create,
+  cover answers, wrong order refused, backup restored on a clean device, Lock returns to the splash; then switch the
+  notes page on, reload, 0 font or art requests, knock goes straight to the cards. The whole older run passes in
+  notes-page mode.
+- The previous release's live build produced the same content-hashed file names as the local build, so what is live
+  matched what was tested.
+- Not checked: a real iPhone, Safari, Firefox, Android.
+
 ## 2.2.0 (2026-12-21) The deck
 
 **Getting in**
