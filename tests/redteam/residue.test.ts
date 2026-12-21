@@ -1,15 +1,16 @@
 /**
- * Red-team 2: what does a stranger see in DevTools before the knock?
- * Builds the real app, then checks (a) everything the browser loads before the cover is
- * opened, (b) every emitted file name, (c) storage / lock / database names, (d) source maps.
+ * Red-team 2: what does a stranger see in DevTools?
+ * As of 2.6.0 the app opens by name: there is no cover screen and no knock. What this test still
+ * holds to: the knock is gone for good, nothing ships that leaks more than the name already does
+ * (source maps, module structure, image metadata), and the files a survivor keeps or stores are
+ * named neutrally so Downloads and IndexedDB do not announce the tool.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { execSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
 const OUT = join(process.cwd(), 'dist-redteam');
-const FORBIDDEN = /deception|duress|shamir|ledger|\bward\b|DPSHARD|sqlite|opfs|blueprint|stego|::open/i;
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
@@ -19,7 +20,7 @@ let all: string[] = [];
 const text = (p: string) => readFileSync(p, 'utf8');
 const isText = (p: string) => /\.(js|css|html|json|map|mjs)$/.test(p);
 
-/** Files the browser fetches before anyone types the knock: index.html and its static imports. */
+/** Files the browser fetches on first paint: index.html and its static imports, before the lazy app chunk. */
 function entryClosure(): string[] {
   const seen = new Set<string>(); const queue: string[] = [join(OUT, 'index.html')];
   while (queue.length) {
@@ -41,13 +42,16 @@ beforeAll(() => {
 afterAll(() => rmSync(OUT, { recursive: true, force: true }));
 
 describe('red-team: residue a stranger can read in DevTools', () => {
-  it('the page that loads first is a notepad: nothing it fetches names this tool', () => {
-    const bad: string[] = [];
-    for (const f of entryClosure()) { const m = text(f).match(FORBIDDEN); if (m) bad.push(`${rel(f)} → "${m[0]}"`); }
+  it('the app opens by name: the title is Deception Pass', () => {
+    expect(text(join(OUT, 'index.html'))).toMatch(/<title>Deception Pass<\/title>/);
+  });
+
+  it('the knock is gone: ::open appears in no shipped file', () => {
+    const bad = all.filter(isText).filter((p) => text(p).includes('::open')).map(rel);
     expect(bad).toEqual([]);
   });
 
-  it('no artwork or typeface is fetched before the knock, and what ships carries no metadata', () => {
+  it('no artwork or typeface is fetched on first paint, and what ships carries no metadata', () => {
     const early = entryClosure().filter((f) => /\.(webp|woff2)/.test(text(f))).map(rel);
     expect(early).toEqual([]);
     // walk the RIFF chunks properly: a string scan over binary can miss or invent a tag
@@ -57,12 +61,10 @@ describe('red-team: residue a stranger can read in DevTools', () => {
     expect(tagged).toEqual([]);
   });
 
-  it('the title is boring', () => {
-    expect(text(join(OUT, 'index.html'))).toMatch(/<title>Scratchpad<\/title>/);
-  });
-
-  it('every emitted file has an anonymous hashed name', () => {
-    const bad = all.map(rel).filter((n) => n !== 'index.html' && !/^assets\/[A-Za-z0-9_-]{8}\.(js|css|wasm|webp|woff2)$/.test(n));
+  it('every emitted file has an anonymous hashed name, bar the crawler files that need fixed paths', () => {
+    // robots.txt and sitemap.xml must sit at known root paths for crawlers; everything else is a bare hash.
+    const rootFiles = new Set(['index.html', 'robots.txt', 'sitemap.xml']);
+    const bad = all.map(rel).filter((n) => !rootFiles.has(n) && !/^assets\/[A-Za-z0-9_-]{8}\.(js|css|wasm|webp|woff2)$/.test(n));
     expect(bad).toEqual([]);
   });
 
@@ -72,25 +74,13 @@ describe('red-team: residue a stranger can read in DevTools', () => {
     expect([...maps, ...refs]).toEqual([]);
   });
 
-  it('lock, database, pool, backup and file names are not in any shipped file', () => {
-    const names = ['deception-pass-vault', 'deception-pass-pool', 'deception-pass.sqlite3', 'deception-pass-backup', '"deception-pass"', "'deception-pass'", 'evidence.ward"; download', 'DPDUAL'];
+  it('the files a survivor keeps or stores are named neutrally: Downloads and IndexedDB do not announce the tool', () => {
+    const names = ['deception-pass-vault', 'deception-pass-pool', 'deception-pass.sqlite3', 'deception-pass-backup', 'deception-pass-cache', 'deception-pass-lock', 'DPDUAL'];
     const bad: string[] = [];
     for (const p of all.filter(isText)) for (const n of names) if (text(p).includes(n)) bad.push(`${rel(p)} contains ${n}`);
     expect(bad).toEqual([]);
   });
 
-  it('nothing the notes page loads holds the knock as a readable string', () => {
-    // The knock is now told to the person on the splash page, which sits in the lazy chunk. A reader of that
-    // chunk can find it. What must stay true: the notes page and everything it loads never spell it out.
-    const bad = entryClosure().filter((p) => text(p).includes('::open')).map(rel);
-    expect(bad).toEqual([]);
-  });
-
-  it('no key-derivation string names this tool: the V1 exception list is gone', () => {
-    const found = new Set<string>();
-    for (const p of all.filter((x) => x.endsWith('.js'))) for (const m of text(p).matchAll(/deception-pass[\w:.\/-]*/g)) found.add(m[0]);
-    expect([...found]).toEqual([]);
-  });
   it('ships no wasm and no worker', () => {
     expect(all.map(rel).filter((n) => /\.wasm$/.test(n))).toEqual([]);
     expect(all.filter((p) => p.endsWith('.js') && /new Worker\(/.test(text(p))).map(rel)).toEqual([]);

@@ -1,0 +1,8 @@
+/* First paint, before the app's JavaScript loads. Dark from the first frame so there is no white flash. */
+:root{--base-bg:#0c091f;--base-fg:#ededfc;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--base-bg);color:var(--base-fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#toast:empty{display:none}
+/* The veil: a solid dark panel dropped over everything the instant the tab is hidden, so the app switcher photographs nothing. */
+#veil{position:fixed;inset:0;z-index:999;background:var(--base-bg);overflow:hidden}

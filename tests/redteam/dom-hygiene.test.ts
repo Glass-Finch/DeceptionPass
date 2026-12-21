@@ -57,16 +57,16 @@ describe('red-team: DOM and keyboard hygiene', () => {
     expect(bad).toEqual([]);
   });
 
-  it('locking never reloads the page (offline, a reload lands on an error page instead of the cover)', () => {
+  it('locking never reloads the page (offline, a reload lands on an error page instead of the locked screen)', () => {
     const bad = files.filter((f) => /location\.(reload|assign|replace)|location\.href\s*=/.test(f.s)).map((f) => f.p);
     expect(bad).toEqual([]);
   });
 
-  it('browser storage is touched only for the notes text and the one open-as-notes switch', () => {
-    const allowed = ['src/ui/cover.ts', 'src/ui/boot.ts', 'src/ui/splash.ts'];
-    const bad = files.filter((f) => !allowed.includes(f.p) && /\b(localStorage|sessionStorage)\b/.test(f.s)).map((f) => f.p);
-    const keys = new Set(files.flatMap((f) => [...f.s.matchAll(/'(scratchpad_[a-z0-9]+)'/g)].map((m) => m[1])));
-    expect([...keys].sort()).toEqual(['scratchpad_layout', 'scratchpad_mode', 'scratchpad_v1']);   // _mode is the old name, read once and removed
-    expect(bad).toEqual([]);
+  it('the app is IndexedDB-only: no localStorage, and no leftover disguise keys', () => {
+    // The Scratchpad cover was the only thing that ever touched localStorage. It is gone as of 2.6.0.
+    const usesWebStorage = files.filter((f) => /\b(localStorage|sessionStorage)\b/.test(f.s)).map((f) => f.p);
+    const scratchpadKeys = new Set(files.flatMap((f) => [...f.s.matchAll(/'(scratchpad_[a-z0-9]+)'/g)].map((m) => m[1])));
+    expect(usesWebStorage).toEqual([]);
+    expect([...scratchpadKeys]).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 # Holes in the design, ranked by what they cost the person using it
 
-Built since this list was first written, and no longer holes: the second vault, the notes-page cover, the recovery drill, a real floor on passphrase quality.
+Built since this list was first written, and no longer holes: the second vault, the recovery drill, a real floor on passphrase quality.
 
 1. **The answers are only as secret as her life is.** See "The deck" at the bottom.
 2. **Web delivery.** Whoever serves the page can change it. Needs a signed offline install.
@@ -8,19 +8,17 @@ Built since this list was first written, and no longer holes: the second vault, 
 4. **No outside time anchor.** Receipt times are self-reported until timestamp anchoring ships.
 5. **One device, no sync.** Shards rebuild the key, not the data. Keep a backup file.
 6. **Shard hand-off is copy and paste.** Needs QR and a printed card.
-7. **Opens by name by default.** As of 2.3.0 the first screen says what this is. The notes page is a switch the person has to find and turn on. That was a choice: a tool people can understand in ten seconds over a tool that hides from its own user.
-8. **The way through the notes page is printed on the splash page.** Anyone who has opened this tool once knows it. A knock the person chooses for herself would fix that.
-9. **No offline install yet.** No service worker or manifest.
-10. **The Radar is six hand-written plays.**
-11. **No signatures on entries**, so two devices could not prove who wrote what.
+7. **Opens by name, with no disguise.** As of 2.6.0 the notes-page cover and its knock are gone. The first screen says what this is. That was a choice, made after the cover had sat off-by-default for three releases: for a rights tool a survivor needs to open in five seconds in a crisis, a fake grocery list adds friction and false security while leaving a 4 MiB blob in storage anyway. The deniability now lives entirely in the second vault. Hiding that the tool exists at all is left to the browser tab and the backup file, which the triage screen covers.
+8. **No offline install yet.** No service worker or manifest.
+9. **The Radar is six hand-written plays.**
+10. **No signatures on entries**, so two devices could not prove who wrote what.
 
 ## Red-team suite (tests/redteam), what it proves and what it does not
 
 Runs on every `npm test`. It builds the real app and attacks it.
 
-- **DOM hygiene.** Every text field carries autocomplete/autocorrect/autocapitalize/spellcheck off plus the 1Password, LastPass and Bitwarden ignore flags. No secret in any `data-*` attribute, no API key in markup, no console output, browser storage touched by the cover only.
-- **Residue before the knock.** What the browser loads before anyone types the knock (the page and its static imports) must not contain deception, duress, shamir, ledger, ward, sqlite, opfs or the knock. Title is "Scratchpad". Every shipped file is a bare 8-character hash. No source maps. Lock, database, pool and backup names are neutral.
-- **Knock.** Stored as a keyed hash in everything the notes page loads. It is printed in the clear on the splash page, inside the app chunk.
+- **DOM hygiene.** Every text field carries autocomplete/autocorrect/autocapitalize/spellcheck off plus the 1Password, LastPass and Bitwarden ignore flags. No secret in any `data-*` attribute, no API key in markup, no console output. The app is IndexedDB-only: no localStorage, and no leftover disguise keys.
+- **Residue.** The built app opens by name (title is "Deception Pass") and the knock (`::open`) appears in no shipped file. No artwork or typeface is fetched on first paint and no image carries EXIF/XMP/ICC metadata. Every shipped file is a bare 8-character hash. No source maps. The files a survivor keeps or stores (the backup `.bin`, the IndexedDB and web-lock names) stay neutral so Downloads and storage do not announce the tool.
 
 Known limits, stated plainly:
 - The knock is a short phrase, so its hash can be confirmed by anyone who guesses it. It stops grep, not effort.
@@ -53,7 +51,7 @@ Still open, stated plainly:
 - **Capacity is about 2 MiB of compressed text per vault.** Photos and files need the blob store, which is not built.
 - **No migration from V1.** A V1 vault does not open here. Nobody but the test runs had one.
 - **Shard lines are now unbranded** (`k.x.data.check`), with a checksum that catches a miscopied character. Old `DPSHARD` lines still read. The three-part shape is still recognisable to someone who knows this tool.
-- **A 4 MiB opaque value under a notepad is itself odd** to anyone who inspects storage. It cannot be read, but it can be noticed.
+- **A 4 MiB opaque value in IndexedDB is itself odd** to anyone who inspects storage. It cannot be read, but it can be noticed.
 
 ## Triage screen and practice drill
 
@@ -122,6 +120,13 @@ Still open, stated plainly:
 - **Not reviewed by a lawyer.** The cards are standard rights guidance in our own words. Rights differ by state and by who is asking. A wrong card is worse than none.
 - **Spanish not reviewed by a native speaker.**
 - **It sits in front of the lock on purpose**, so anyone who opens the page can read it. It holds nothing private.
-- **With the notepad disguise on, Say This is behind the knock.** In an emergency that is one more step.
 - **It cannot record, call or text yet.**
 - **Model presets were pointing at retired names.** `deepseek-chat` stopped working in July 2026. Fixed in 2.5.0; nobody had tested a live model call.
+
+## 2.6.0: the disguise is gone
+
+- **The Scratchpad cover and its knock are removed.** `src/ui/cover.ts`, its stylesheet and its red-team test are deleted. The app opens straight to the splash and by name. `boot.ts` no longer reads any switch; it imports the app and starts it.
+- **Kept on the same change:** the two-vault 4 MiB container (cover answers still open a second, separate vault), and the instant dark `#veil` over the screen on blur and tab-hide, so an unlocked Ledger stays out of the app-switcher snapshot.
+- **The disguise keys are gone cleanly.** `scratchpad_layout` and `scratchpad_mode` are no longer written or read, and the app now touches no `localStorage` at all; it is IndexedDB-only. `src/ui/cover.css` became `src/ui/base.css`, the first-paint stylesheet (dark base reset plus the veil).
+- **Why.** For a rights tool a survivor opens in a crisis, a fake grocery list added friction and false security while leaving a 4 MiB blob in storage regardless. Deniability stays where it is real: the second vault. The red-team suite now asserts the app opens by name and that `::open` is in no shipped file.
+- **Still open:** the backup downloads as `notes-<date>.bin` and the IndexedDB and web-lock names stay neutral, but a 4 MiB opaque value in storage is still noticeable to anyone who inspects it.

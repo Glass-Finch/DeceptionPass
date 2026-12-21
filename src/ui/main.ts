@@ -4,9 +4,8 @@ import { createContainer, unlock, openWithDk, saveSlot, rewrapSlot, kdfOf, isCon
 import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
 import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
-import { splashHtml, disguised, setDisguised, CAT_SAYS } from './splash';
+import { splashHtml, CAT_SAYS } from './splash';
 import { whereHtml, whoHtml, allHtml, prepHtml, tellHtml, tellText, smsUrl, mailUrl, TELL, DIRECT, sayHtml, walkHtml, route, cardAt, SAY, WALK, type Lang, type Place, type Who } from './saythis';
-import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
 import { startKennyDrill, attemptKennyResurrection, dryRunRealShards, type KennySession } from '../core/kenny';
@@ -67,7 +66,7 @@ async function addNode(kind: string, text: string, tags: string) {
 
 /* ---------- lock screens ---------- */
 function lockShell(inner: string) {
-  document.title = disguised() ? 'Scratchpad' : 'Deception Pass';
+  document.title = 'Deception Pass';
   root.innerHTML = `<div class="gate"><div class="hero">${scene('hero')}<div class="mark"><h1>Deception Pass</h1><p class="coords">48°24′N 122°39′W</p></div></div>
     <div class="wrap"><div class="lockcard">${inner}</div></div></div>`;
   wirePeek();
@@ -438,14 +437,14 @@ function drawExport() {
       toast(pass ? 'Sealed bundle saved' : 'Plain bundle saved'); } catch { toast('Export failed'); }
     b.disabled = false;
   };
-  $('raw').onclick = () => { if (!blob || blob.length !== SIZE) return toast('Backup failed'); download(blob, `scratchpad-${today()}.bin`); toast('Backup saved'); };
+  $('raw').onclick = () => { if (!blob || blob.length !== SIZE) return toast('Backup failed'); download(blob, `notes-${today()}.bin`); toast('Backup saved'); };
 }
 
 /* ---------- lock and boot ---------- */
 let guard: DeadMan | null = null, releaseTabLock: (() => void) | null = null;
-/** A still picture of the notes page goes over everything the moment the tab is hidden, so the app switcher photographs groceries. */
-function veil(on: boolean) { const v = $('veil'); if (on) { v.innerHTML = disguised() ? coverStill() : ''; v.classList.toggle('dark', !disguised()); v.hidden = false; } else { v.hidden = true; v.innerHTML = ''; } }
-/** No page reload: that needs the network, and offline it would land on an error page instead of the cover. */
+/** A solid dark panel drops over everything the moment the tab is hidden, so the app switcher photographs nothing. */
+function veil(on: boolean) { const v = $('veil'); if (on) { v.hidden = false; } else { v.hidden = true; } }
+/** No page reload: that needs the network, and offline it would land on an error page instead of the locked screen. */
 function lockNow() {
   zeroRing(ring); ring = null; blob = null;
   ({ nodes, branches, recs, ai } = freshState()); checks = []; drill = null; tab = 'ledger';
@@ -453,7 +452,7 @@ function lockNow() {
   dropTab();                                                    // nothing locked, nothing held
   try { performance.clearResourceTimings(); } catch { /* best effort */ }
   root.innerHTML = ''; $('toast').textContent = ''; veil(false);
-  if (disguised()) mountCover(root, start); else void start();
+  void start();
 }
 const BUSY_TAB = 'This is already open in another tab. Close that one first.';
 /** One tab at a time may open, make or rebuild a vault. Taken at that moment; a page that is only being read holds nothing. */
@@ -472,7 +471,7 @@ async function boot() {
   try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
   try { drawn = unpackDraw(await loadDraw()); } catch { drawn = null; }
   const has = isContainer(blob);
-  if (has && disguised()) showUnlock(); else showSplash(has);
+  showSplash(has);
 }
 /**
  * Say This. Reachable before unlocking: nobody types five memories with lights in the mirror.
@@ -562,13 +561,12 @@ function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase(
   root.querySelector('.gate')?.classList.add('urgent');   // the picture shrinks: the words are what matter here
   window.scrollTo(0, 0);
 }
-/** What this is and how to begin. Shown first, unless the notes-page disguise is on and a vault already exists. */
+/** What this is and how to begin. Shown first. */
 function showSplash(has: boolean) {
-  lockShell(splashHtml(has, disguised()));
+  lockShell(splashHtml(has));
   $('begin').onclick = () => (has ? showUnlock() : showCreate());
   $('say').onclick = () => showSay(() => showSplash(has));
   const hb = document.getElementById('haveBackup'); if (hb) hb.onclick = (e) => { e.preventDefault(); showCreate(); requestAnimationFrame(() => document.getElementById('rf')?.scrollIntoView()); };
-  $<HTMLInputElement>('padMode').onchange = (e) => { const on = (e.target as HTMLInputElement).checked; setDisguised(on); document.title = on ? 'Scratchpad' : 'Deception Pass'; toast(on ? 'Next time this opens as a notepad' : 'Opens here from now on'); };
   let said = -1, hush = 0;
   $('cat').onclick = () => {
     said = (said + 1) % CAT_SAYS.length; const b = $('says'); b.textContent = CAT_SAYS[said]; b.classList.add('on');
@@ -576,7 +574,7 @@ function showSplash(has: boolean) {
     clearTimeout(hush); hush = window.setTimeout(() => { b.classList.remove('on'); root.querySelector('.scene .lights')?.classList.remove('flick'); }, 2600);
   };
 }
-/** Called on load, or by the notes page once the knock is typed. */
+/** Called on load. */
 export async function start() {
   await boot();
 }

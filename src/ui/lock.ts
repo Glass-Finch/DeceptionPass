@@ -1,5 +1,5 @@
 /**
- * The dead-man lock. Walk away and the vault seals itself and the cover comes back.
+ * The dead-man lock. Walk away and the vault seals itself and the dark veil comes back.
  *
  * Everything is judged by the wall clock, not by a pending timer. Phones freeze timers the
  * moment a tab goes to the background, so a timer set on the way out may never fire, and
