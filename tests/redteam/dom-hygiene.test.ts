@@ -66,7 +66,7 @@ describe('red-team: DOM and keyboard hygiene', () => {
     const allowed = ['src/ui/cover.ts', 'src/ui/boot.ts', 'src/ui/splash.ts'];
     const bad = files.filter((f) => !allowed.includes(f.p) && /\b(localStorage|sessionStorage)\b/.test(f.s)).map((f) => f.p);
     const keys = new Set(files.flatMap((f) => [...f.s.matchAll(/'(scratchpad_[a-z0-9]+)'/g)].map((m) => m[1])));
-    expect([...keys].sort()).toEqual(['scratchpad_mode', 'scratchpad_v1']);
+    expect([...keys].sort()).toEqual(['scratchpad_layout', 'scratchpad_mode', 'scratchpad_v1']);   // _mode is the old name, read once and removed
     expect(bad).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@ import { createContainer, unlock, openWithDk, saveSlot, rewrapSlot, kdfOf, isCon
 import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
 import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
-import { splashHtml, disguised, setDisguised } from './splash';
+import { splashHtml, disguised, setDisguised, CAT_SAYS } from './splash';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
@@ -80,7 +80,7 @@ const answersOf = (p: string) => Array.from({ length: DRAW }, (_, i) => $<HTMLIn
 const clearAnswers = (p: string) => { for (let i = 0; i < DRAW; i++) $<HTMLInputElement>(p + i).value = ''; };
 
 /** Step one of making a vault, and the way back in when this device has forgotten the draw: pick cards, in order. */
-function showDeck(title: string, lead: string, done: (draw: number[]) => void, back?: [string, () => void], strict = false) {
+function showDeck(title: string, lead: string, done: (draw: number[]) => void, back?: [string, () => void]) {
   const draw: number[] = [];
   lockShell(`<h2>${title}</h2><p>${lead}</p>
     <div class="deck" id="deck">${CARDS.map((q, i) => `<button type="button" class="qcard k${(i % 8) + 1}" data-c="${i}"><i></i><span>${esc(q)}</span></button>`).join('')}</div>
@@ -88,7 +88,7 @@ function showDeck(title: string, lead: string, done: (draw: number[]) => void, b
     <div class="alt">${back ? `<a href="#" id="bk">${back[0]}</a>` : ''}</div>`);
   const paint = () => {
     root.querySelectorAll<HTMLElement>('.qcard').forEach((b) => { const n = draw.indexOf(+b.dataset.c!); b.classList.toggle('on', n >= 0); b.querySelector('i')!.textContent = n >= 0 ? String(n + 1) : ''; });
-    const why = strict ? thinDraw(draw) : draw.length === DRAW ? null : `Pick ${DRAW - draw.length} more`;
+    const why = thinDraw(draw);
     const g = $<HTMLButtonElement>('go'); g.disabled = !!why; g.textContent = why ?? 'These are my cards';
   };
   $('deck').onclick = (e) => {
@@ -103,7 +103,7 @@ function showDeck(title: string, lead: string, done: (draw: number[]) => void, b
 
 function showCreate() {
   showDeck('Draw your five', `Pick ${DRAW} cards in the order you want to be asked. Your answers, in that order, become the key. Pick memories from before them, or ones you never told anyone. Answer with the detail, not the fact: the taste, the colour, what was in your hands. Short is fine. Capitals do not matter.`,
-    showAnswers, ['Write my own passphrase instead', showCreatePlain], true);
+    showAnswers, ['Write my own passphrase instead', showCreatePlain]);
   const alt = root.querySelector('.alt')!;
   alt.insertAdjacentHTML('beforeend', `<label class="fld" for="rf">Or restore from a backup file</label><input type="file" id="rf" aria-label="Backup file"><div class="err" id="err"></div>`);
   wireRestore();
@@ -113,7 +113,8 @@ function wireRestore() {
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     const b = new Uint8Array(await f.arrayBuffer());
     if (!isContainer(b)) return void ($('err').textContent = "That file isn't a backup from here.");
-    blob = b; await storeBlob(b); await storeDraw(null); drawn = null; showUnlock();
+    if (!(await takeTab())) return void ($('err').textContent = BUSY_TAB);
+    blob = b; await storeBlob(b); await storeDraw(null); drawn = null; dropTab(); showUnlock();
   };
 }
 /** Step two: answer the cards, then answer them again from memory. Typing it twice is the only safety net there is. */
@@ -146,13 +147,15 @@ function showAnswers(draw: number[]) {
 }
 async function make(a: string, q: string | null, draw: number[] | null) {
   busy(true, 'Hardening the key…');
+  if (!(await takeTab())) { busy(false); return void ($('err').textContent = BUSY_TAB); }
+  if (isContainer(blob)) { dropTab(); busy(false); return void ($('err').textContent = 'A vault was just made on this device in another tab. Reload and unlock it.'); }
   try {
     const vaults = [{ pass: a, state: freshState() }, ...(q ? [{ pass: q, state: freshState() }] : [])];
     const made = await createContainer<State>(vaults, await calibrate(), { onProgress: prog });
     blob = made.blob; await storeBlob(blob); await storeDraw(draw ? packDraw(draw) : null); drawn = draw;
     if (made.opened[1]) zeroRing(made.opened[1].ring);   // the other vault's key does not stay in memory
     adopt(made.opened[0]); app();
-  } catch { busy(false); $('err').textContent = "Couldn't create the vault on this device."; }
+  } catch { dropTab(); busy(false); $('err').textContent = "Couldn't create the vault on this device."; }
 }
 function showCreatePlain() {
   lockShell(`<form id="f"><h2>Make your vault</h2>
@@ -206,15 +209,16 @@ function showUnlock(plain = false) {
   $('f').addEventListener('submit', async (e) => {
     e.preventDefault(); const a = cards ? phraseFrom(answersOf('a')) : $<HTMLInputElement>('p1').value; if (!fold(a).replace(/[ /]/g, '')) return;
     busy(true, 'Opening…');
+    if (!(await takeTab())) { busy(false); $<HTMLButtonElement>('go').textContent = 'Unlock'; return void ($('err').textContent = BUSY_TAB); }
     try { adopt(await tryOpen(a)); if (cards) await storeDraw(packDraw(drawn!)); app(); }
-    catch { ring = null; busy(false); $<HTMLButtonElement>('go').textContent = 'Unlock'; $('err').textContent = cards ? "Those answers didn't open the vault." : "That passphrase didn't open the vault."; }
+    catch { dropTab(); ring = null; busy(false); $<HTMLButtonElement>('go').textContent = 'Unlock'; $('err').textContent = cards ? "Those answers didn't open the vault." : "That passphrase didn't open the vault."; }
   });
 }
 function showRecover() {
   lockShell(`<form id="f"><h2>Rebuild from shards</h2><p>Paste your shards, one per line. Enough of them rebuild the key; then you set a new passphrase.</p>
     <textarea ${NOKB} id="sh" style="min-height:120px" placeholder="3.1.…" aria-label="Shards"></textarea>
     <label class="fld" for="p1">New passphrase</label><input ${NOKB} type="${PWT}" class="pw" id="p1">
-    <label class="fld" for="p2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="p2">
+    <label class="fld" for="p2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="p2">${peek}
     <button class="act full" id="go">Rebuild and re-seal</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div><div class="alt"><a href="#" id="back">Back to passphrase</a></div></form>`);
   $('back').onclick = (e) => { e.preventDefault(); showUnlock(); };
@@ -230,15 +234,16 @@ function showRecover() {
     if (a !== b) return void (err.textContent = "The new passphrases don't match.");
     let dk: Uint8Array;
     try { dk = combine(sh.slice(0, k)); } catch { return void (err.textContent = "Those shards don't fit together. Check that they come from the same set."); }
-    let found; try { found = await openWithDk<State>(blob!, dk); } catch { dk.fill(0); return void (err.textContent = "Those shards don't rebuild a vault in this file."); }
+    if (!(await takeTab())) { dk.fill(0); return void (err.textContent = BUSY_TAB); }
+    let found; try { found = await openWithDk<State>(blob!, dk); } catch { dropTab(); dk.fill(0); return void (err.textContent = "Those shards don't rebuild a vault in this file."); }
     busy(true, 'Re-sealing…');
     try {
       // A phrase that already opens something in this file would hide this vault behind it for good.
       const taken = await unlock<State>(blob!, a, { onProgress: prog }).then((o) => { zeroRing(o.ring); return true; }, () => false);
-      if (taken) { dk.fill(0); busy(false); return void (err.textContent = 'Choose a different passphrase.'); }
+      if (taken) { dropTab(); dk.fill(0); busy(false); return void (err.textContent = 'Choose a different passphrase.'); }
       blob = await rewrapSlot(blob!, found.slot, dk, a, { onProgress: prog }); await storeBlob(blob); await storeDraw(null); drawn = null;
       adopt(found); app(); toast('Vault rebuilt from shards');
-    } catch { dk.fill(0); busy(false); err.textContent = "Couldn't re-seal the vault."; }
+    } catch { dropTab(); dk.fill(0); busy(false); err.textContent = "Couldn't re-seal the vault."; }
   });
 }
 
@@ -252,6 +257,7 @@ const ICON: Record<string, string> = {
 const TABS: [string, string, string][] = [['check', 'Check', 'Before you trust this'], ['ledger', 'Ledger', 'Ledger'], ['vault', 'Vault', 'Vault'], ['radar', 'Radar', 'Radar'], ['shards', 'Shards', 'Shards'], ['export', 'Export', 'Anchor and export']];
 let clock = 0;
 function app() {
+  guard?.detach(); guard = attachDeadManLock(lockNow, veil);   // the idle lock starts when a vault opens, never on the front page or mid-form
   root.innerHTML = `<div class="app"><header class="top">${scene('band')}<div class="topline"><div><h1>Deception Pass</h1><p class="status" id="idle"></p></div>
       <button class="lockbtn" id="lockNow">Lock</button></div></header>
     <div class="wrap"><main id="main"></main>
@@ -348,7 +354,7 @@ function drawRadar() {
     <textarea ${NOKB} id="msg" placeholder="Paste the text, email or letter."></textarea>
     <div class="bar" style="margin-top:.6rem"><select id="preset" aria-label="Model source">${Object.keys(AI_PRESETS).map((k) => `<option${AI_PRESETS[k].kind === cfg.kind && AI_PRESETS[k].baseUrl === cfg.baseUrl ? ' selected' : ''}>${k}</option>`).join('')}</select>
       <input ${NOKB} id="aiUrl" value="${esc(cfg.baseUrl)}" aria-label="Endpoint" style="width:240px"><input ${NOKB} id="aiModel" value="${esc(cfg.model)}" aria-label="Model" placeholder="model" style="width:150px">
-      <input ${NOKB} id="aiKey" type="password" aria-label="API key" placeholder="API key (if needed)" style="width:170px"></div>
+      <input ${NOKB} id="aiKey" type="${PWT}" class="pw" aria-label="API key" placeholder="API key (if needed)" style="width:170px"></div>
     <p class="note warn" id="leak"></p><button class="act" id="readBtn">Read it</button><div id="reading"></div></div>
   ${PLAYS.map((p, i) => `<div class="card"><div class="nm">${p.k}</div><div class="lead" style="margin:0">${p.d}</div>
     <div class="k next">Likely next moves</div><ul>${p.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -413,7 +419,7 @@ function drawExport() {
   <div class="card"><label class="fld">Evidence bundle (.ward)</label>
     <p class="lead">A zip holding a print-ready record for a clerk or advocate, plus the raw entries so anyone can recompute every hash.</p>
     <p class="note warn">A plain .ward can be read by anyone who gets the file. Seal it with its own passphrase unless you are handing it over right now.</p>
-    <input ${NOKB} type="${PWT}" class="pw full" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" aria-label="Export passphrase">
+    <input ${NOKB} type="${PWT}" class="pw full" id="xp" placeholder="export passphrase, exact: capitals count here (empty for a plain bundle)" aria-label="Export passphrase">
     <label class="fld" style="margin-top:.6rem"><input type="checkbox" id="formal"> Name the file as evidence (only when you are handing it to an advocate or a clerk)</label>
     <div style="margin-top:.7rem"><button class="act" id="mk">Download bundle</button></div></div>
   <div class="card"><label class="fld">Backup</label>
@@ -442,19 +448,24 @@ function lockNow() {
   zeroRing(ring); ring = null; blob = null;
   ({ nodes, branches, recs, ai } = freshState()); checks = []; drill = null; tab = 'ledger';
   guard?.detach(); guard = null; clearInterval(clock);
-  if (disguised()) { releaseTabLock?.(); releaseTabLock = null; }   // an idle notes page holds no lock; the splash keeps it, so a second tab is still refused
+  dropTab();                                                    // nothing locked, nothing held
   try { performance.clearResourceTimings(); } catch { /* best effort */ }
   root.innerHTML = ''; $('toast').textContent = ''; veil(false);
   if (disguised()) mountCover(root, start); else void start();
 }
+const BUSY_TAB = 'This is already open in another tab. Close that one first.';
+/** One tab at a time may open, make or rebuild a vault. Taken at that moment; a page that is only being read holds nothing. */
+async function takeTab(): Promise<boolean> {
+  if (!navigator.locks || releaseTabLock) return true;
+  const got = await new Promise<boolean>((res) => { navigator.locks.request('scratchpad-lock', { ifAvailable: true }, (l) => {
+    if (!l) { res(false); return undefined; }
+    return new Promise<void>((done) => { releaseTabLock = done; res(true); }); }); });
+  if (got) { try { blob = await loadBlob(); } catch { /* keep what this page loaded */ } }   // another tab may have written since this page opened
+  return got;
+}
+function dropTab() { releaseTabLock?.(); releaseTabLock = null; }
 async function boot() {
   lockShell('<p>Opening storage…</p>');
-  if (navigator.locks && !releaseTabLock) {
-    const got = await new Promise<boolean>((res) => { navigator.locks.request('scratchpad-lock', { ifAvailable: true }, (l) => {
-      if (!l) { res(false); return undefined; }
-      return new Promise<void>((done) => { releaseTabLock = done; res(true); }); }); });
-    if (!got) return fatal('This is already open in another tab. Close that one first.');
-  }
   try { blob = await loadBlob(); } catch { return fatal('This browser will not give durable storage here, so nothing can be sealed.'); }
   try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
   try { drawn = unpackDraw(await loadDraw()); } catch { drawn = null; }
@@ -466,10 +477,15 @@ function showSplash(has: boolean) {
   lockShell(splashHtml(has, disguised()));
   $('begin').onclick = () => (has ? showUnlock() : showCreate());
   const hb = document.getElementById('haveBackup'); if (hb) hb.onclick = (e) => { e.preventDefault(); showCreate(); requestAnimationFrame(() => document.getElementById('rf')?.scrollIntoView()); };
-  $<HTMLInputElement>('padMode').onchange = (e) => { const on = (e.target as HTMLInputElement).checked; setDisguised(on); toast(on ? 'Next time this opens as a notes page' : 'Opens here from now on'); };
+  $<HTMLInputElement>('padMode').onchange = (e) => { const on = (e.target as HTMLInputElement).checked; setDisguised(on); document.title = on ? 'Scratchpad' : 'Deception Pass'; toast(on ? 'Next time this opens as a notepad' : 'Opens here from now on'); };
+  let said = -1, hush = 0;
+  $('cat').onclick = () => {
+    said = (said + 1) % CAT_SAYS.length; const b = $('says'); b.textContent = CAT_SAYS[said]; b.classList.add('on');
+    root.querySelector('.scene .lights')?.classList.add('flick');
+    clearTimeout(hush); hush = window.setTimeout(() => { b.classList.remove('on'); root.querySelector('.scene .lights')?.classList.remove('flick'); }, 2600);
+  };
 }
 /** Called on load, or by the notes page once the knock is typed. */
 export async function start() {
-  guard?.detach(); guard = attachDeadManLock(lockNow, veil);
   await boot();
 }

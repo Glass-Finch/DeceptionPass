@@ -12,8 +12,11 @@ mkdirSync('src/art', { recursive: true });
 let sharp; // only loaded on a host that has to rebuild the art: `npm i --no-save sharp` first
 // What the shrunk files must hash to. sharp is pinned, so the same input gives the same bytes; anything else stops the build.
 const MADE = { 'ink.webp': '5b88a8aa23cd1e6aa57eb660e6e6690e01482d03672f186d9c7ba55a662eb9a3', 'door.webp': '5c214ac2d594ceda72331531c49b8557d5a240d815b1b15f6a0a695a0ca87364', 'save.webp': '2249e2a1807f6706cfe51994a91dc528d4f7ac28abfafafee485df8ac280290d' };
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+/** A file that is already there is checked too: a swapped or damaged copy stops the build. */
+const present = (out, want) => { if (!existsSync('src/art/' + out)) return false; if (sha256(readFileSync('src/art/' + out)) !== want) throw new Error(`${out} is on disk but is not the pinned file`); return true; };
 for (const [path, sha, out, width, quality, grey] of ART) {
-  if (existsSync('src/art/' + out)) continue;
+  if (present(out, MADE[out])) continue;
   sharp ??= (await import('sharp')).default;
   const res = await fetch(BASE + path);
   if (!res.ok) throw new Error(`art: ${path} answered ${res.status}`);
@@ -36,7 +39,7 @@ const FONTS = [
   ['@fontsource/special-elite/files/special-elite-latin-400-normal.woff2', '770493d84cbb753cd0573d0f014550583138f40469d137e310d239593a1949d8', 'elite.woff2'],
 ];
 for (const [path, sha, out] of FONTS) {
-  if (existsSync('src/art/' + out)) continue;
+  if (present(out, sha)) continue;
   const buf = readFileSync('node_modules/' + path);
   if (createHash('sha256').update(buf).digest('hex') !== sha) throw new Error(`font: ${out} does not match its pinned hash`);
   writeFileSync('src/art/' + out, buf);

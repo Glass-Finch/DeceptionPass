@@ -2,7 +2,7 @@
 
 A Glass Finch build by Maki. A locked place on your own phone for the things you may need to prove later. No account, no server, nothing sent anywhere. MIT licence.
 
-## What it does (2.4.0)
+## What it does (2.4.1)
 
 - **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
 - **The deck.** You draw 5 of 24 question cards in an order. Each asks for a real memory and its sensory detail; your answers, lowercased, are the passphrase. A freehand passphrase is still allowed.

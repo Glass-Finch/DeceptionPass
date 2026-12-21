@@ -37,7 +37,7 @@ The vault is now one fixed 4,194,304-byte block in a single IndexedDB value. SQL
 Proven by test:
 - One vault, two vaults and random noise are the same size. Adding 200 receipts moves nothing.
 - Every 4 KiB block passes the same chi-squared uniformity test as noise. Used and unused halves are alike.
-- No magic number, no readable string, no stored strength field. Strength is read from `salt[0] % 3`, so every possible salt is valid.
+- No magic number, no readable string, no stored strength field. Strength is read from the sum of the 16 salt bytes, mod 3, so every possible salt is valid.
 - Slot placement is a coin flip. Neither vault is marked real or decoy.
 - Unlock makes the same three decrypt calls of the same sizes on all six paths (either phrase, wrong phrase, one-vault file, noise). Measured medians after the KDF were 1.2 to 1.9 ms.
 - Saving in one vault leaves the other byte-identical. Shards from one cannot open the other. Changing one passphrase leaves the other vault working.
@@ -74,16 +74,12 @@ Still open, stated plainly:
 - **The draw is stored in the clear.** Five card numbers sit beside the vault so the unlock screen can ask the right
   questions. Anyone who gets behind the knock sees which five questions you chose. They are the same five whether one
   vault exists or two, so they say nothing about a second vault. They are not in a backup file.
-- **Choosing 5 of 36 in order adds about 25 bits only on a device that has forgotten the draw**, and none on one that
-  remembers it. Do not count on it.
 - **Lowercasing gives up a little.** Capitals no longer add anything. That was traded for not locking people out.
 - **Old vaults cost a second try.** A phrase with capitals is tried folded, then as typed. A wrong guess with capitals
   therefore takes two key-hardening runs instead of one.
 - **No pictures made by an outside AI from your answers.** The answers are the key; sending them anywhere would hand
   the key to a stranger. Any card art has to be drawn on the device.
 - **No custom questions yet.** A question you write yourself would be stored in the clear and tends to contain the answer.
-- **Twenty of the 36 cards ask about your real life.** A new draw must include at least 3 of the 16 made-up-answer
-  cards, and the screen says to rename every real person. Nothing can check that the made-up answers are not real ones.
 - **The stored draw shrinks the search.** On a device that remembers the draw, a guesser knows exactly which five
   questions to work on.
 - **Cover answers sit on the same five cards.** A cover vault answered in the same voice, with the same names, reads as
@@ -106,3 +102,17 @@ Still open, stated plainly:
 - **Questions changed under old draws.** A card vault made in 2.2.0 to 2.3.1 will show different questions for the same
   card numbers. It still opens with the same answers, or by typing the whole passphrase.
 - **None of this has been tested on people, or over time.**
+
+## 2.4.1: after Gemini's second review
+
+- **Fixed:** the idle lock no longer runs on the front page or in the middle of making or rebuilding a vault. The
+  one-tab lock is taken only when a vault is being opened, made or rebuilt, and always dropped on lock. A page loaded
+  earlier re-reads the vault at that moment, so a stale tab cannot overwrite a newer one.
+- **Fixed:** existing art and font files are hash-checked on every build, not only when missing.
+- **Renamed:** the notepad switch is stored as `scratchpad_layout = compact`. It is still a setting a plain notepad
+  would not need; it just no longer says "mode".
+- **Kept exact:** an export passphrase is not lowercased. Whoever opens a sealed bundle has no screen here to fold it
+  for them, so the field now says capitals count.
+- **Still open:** the five card numbers sit beside the vault under the name `order`. That goes when the deck is
+  rebuilt so the draw can be picked from memory. The knock is still the same for everyone and printed on the front page;
+  a knock she chooses is planned.

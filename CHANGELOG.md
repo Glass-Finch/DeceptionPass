@@ -2,6 +2,32 @@
 
 Newest first. Each entry says what changed for the person using it, then what was checked.
 
+## 2.4.1 (2026-12-21) Gemini's second review, and a cat that talks back
+
+**Front door** (words and cat lines by Gemini)
+- New first screen: "Keep the receipts. Keep a fake drawer for whoever asks to look." One button, three short brags.
+  Returning: "Back on the bridge."
+- Tap the cat. It has six things to say, and the lanterns flicker.
+- The disguise switch is now "Disguise this as a boring notepad" and leads with press-and-hold on the word count.
+
+**Bugs Gemini found, each confirmed in the code first**
+- The idle lock ran on the front page and during vault creation and shard recovery: switching apps for 13 seconds to
+  copy a shard threw the form away. It now starts only when a vault opens.
+- The one-tab lock was held by a page nobody had unlocked. It is now taken when opening, making or rebuilding, and
+  always dropped on lock. The page re-reads the vault when it takes the lock.
+- The model API key field was a password field (phones offer to save those). The recovery screen had no "show what
+  I typed". A dead code branch in the card picker.
+- The build skipped hash checks for art and fonts already on disk.
+- Docs still described rules removed in 2.4.0, and one wrong line about how key strength is stored.
+
+**Not done as asked, with reasons**
+- Export passphrases stay exact-case; the field now says so.
+- The remembered draw keeps its storage name until the deck is rebuilt.
+
+**Checked**
+- 80 tests. Phone-size run: front page, cat speaks, create with cards, 15 seconds in another tab mid-form does not
+  reset it, a second tab can read the front page and is refused only when it tries to unlock, both modes end to end.
+
 ## 2.4.0 (2026-12-21) Real memories
 
 - The deck is rewritten: 24 cards, every one a real memory and its sensory detail (a taste, a smell, a colour,

@@ -1,4 +1,4 @@
-# Threat model (2.4.0)
+# Threat model (2.4.1)
 
 Plain statements. If a row says "no", it means no.
 
@@ -25,4 +25,4 @@ Plain statements. If a row says "no", it means no.
 
 ## Convenience, not crypto
 
-Answer-length floors, the starred-card rule, hidden-until-tapped secrets, the one-tab lock, the notes page and the idle timer are convenience and early warning. The only locks are Argon2id into AES-GCM, and the Shamir threshold.
+Answer-length floors, hidden-until-tapped secrets, the one-tab lock, the notes page and the idle timer are convenience and early warning. The only locks are Argon2id into AES-GCM, and the Shamir threshold.

@@ -119,7 +119,15 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;backgrou
 label.fld.q{font-family:var(--type);font-size:.95rem;color:var(--paper);display:flex;gap:.6rem;align-items:baseline;margin-top:1rem}
 label.fld.q b{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--kc);color:var(--ink);font-family:var(--show);font-size:.85rem;display:grid;place-items:center}
 /* the splash: short, dark, and a cat lives here */
-.cat{display:block;width:92px;height:auto;margin:-5.2rem .2rem .2rem auto;position:relative;z-index:3;image-rendering:pixelated}
+.catrow{display:flex;justify-content:flex-end;align-items:flex-start;gap:.5rem;margin:-5.2rem 0 .2rem;position:relative;z-index:3;min-height:86px}
+.catbtn{background:none;border:0;padding:0;cursor:pointer;flex:none}.catbtn:active{transform:translateY(2px)}
+.cat{display:block;width:92px;height:auto;image-rendering:pixelated}
+.says{font-family:var(--type);font-size:.86rem;line-height:1.25;color:var(--ink);background:var(--k7);border-radius:10px 10px 2px 10px;padding:.45rem .6rem;max-width:11.5rem;margin-top:.4rem;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+.says.on{opacity:1;transform:none}
+.scene .lights.flick circle{animation:flick .35s steps(2) 3}
+@keyframes flick{50%{opacity:.2}}
+.brag{list-style:none;padding:0;margin:1.3rem 0 0;display:grid;gap:.35rem;font-family:var(--type);color:var(--fog);font-size:.95rem}
+.brag li::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.6rem;background:var(--k2)}.brag li:nth-child(2)::before{background:var(--k5)}.brag li:nth-child(3)::before{background:var(--k8)}
 .cat .fur,.cat .tail{fill:var(--k7)}.cat .bib{fill:var(--star)}.cat .eyes{fill:var(--sun)}.cat .nose{fill:var(--k8)}
 .cat .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.5s steps(1) infinite}
 @keyframes blink{0%,93%{transform:none}94%,97%{transform:scaleY(.1)}}
@@ -127,10 +135,6 @@ label.fld.q b{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:
 @keyframes swish{50%{transform:rotate(-14deg)}}
 .pitch{font-family:var(--show);font-variation-settings:"SOFT" 100;font-size:1.5rem;line-height:1.22;color:var(--paper)!important;margin:.2rem 0 .7rem!important;text-wrap:balance}
 p.three{color:var(--fog);margin:0 0 1.5rem}
-.walk{list-style:none;counter-reset:w;padding:0;margin:.8rem 0 1.3rem;display:grid;gap:.45rem}
-.walk li{counter-increment:w;display:flex;align-items:center;gap:.75rem;background:var(--deep);color:var(--paper);font-family:var(--type);font-size:1rem;border-radius:8px;padding:.6rem .8rem}
-.walk li::before{content:counter(w);flex:none;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;font-family:var(--show);font-weight:700;color:var(--ink);background:var(--k1)}
-.walk li:nth-child(2)::before{background:var(--k2)}.walk li:nth-child(3)::before{background:var(--k4)}.walk li:nth-child(4)::before{background:var(--k6)}.walk li:nth-child(5)::before{background:var(--k8)}
 details.hide{margin-top:1.6rem;border-top:1px solid rgba(237,237,252,.12);padding-top:.6rem}
 details.hide code{font-family:var(--type);background:#07051a;padding:.05rem .35rem;border-radius:4px;color:var(--sun)}
 details.hide label{display:flex;gap:.6rem;align-items:flex-start;color:var(--star)}

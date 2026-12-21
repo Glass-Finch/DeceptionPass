@@ -1,13 +1,17 @@
 /**
  * The first thing anyone sees: what this is for, and the way in for someone new or someone coming back.
- * The notes-page disguise is a choice made here, off by default.
+ * The notepad disguise is a choice made here, off by default. Front-page words and the cat's lines are Gemini's.
  */
-export const MODE_KEY = 'scratchpad_mode';
-export const disguised = (): boolean => { try { return localStorage.getItem(MODE_KEY) === 'pad'; } catch { return false; } };
-export function setDisguised(on: boolean) { try { if (on) localStorage.setItem(MODE_KEY, 'pad'); else localStorage.removeItem(MODE_KEY); } catch { /* stays as it was */ } }
+const KEY = 'scratchpad_layout', OLD = 'scratchpad_mode';
+/** True when this opens as a plain notepad. Kept as an ordinary-looking setting; an earlier name is carried over once. */
+export const disguised = (): boolean => {
+  try { if (localStorage.getItem(OLD) === 'pad') { localStorage.setItem(KEY, 'compact'); localStorage.removeItem(OLD); } return localStorage.getItem(KEY) === 'compact'; } catch { return false; }
+};
+export function setDisguised(on: boolean) { try { localStorage.removeItem(OLD); if (on) localStorage.setItem(KEY, 'compact'); else localStorage.removeItem(KEY); } catch { /* stays as it was */ } }
 
-const NEW = ['Draw five odd cards', 'Answer them twice', 'Seal your first receipt', 'Cut shards for people you trust', 'Run the phone check'];
-const BACK = ['Answer your cards', 'Pick up where you left off', 'Walk away whenever: it locks itself'];
+/** What the cat says when touched. Lines by Gemini. */
+export const CAT_SAYS = ['no cops in this house', 'four megabytes of pure static, officer', 'yes, your ex can still see your iCloud photos', "pet me again and i'm sharding your keys",
+  'the second vault is for casserole recipes', 'still no server, still not sorry'];
 
 /** The house cat, one square at a time. B fur, E eye, N nose, W bib, T tail. */
 const CAT = ['..B.......B.....', '..BB.....BB.....', '..BBBBBBBBB.....', '..BBBBBBBBB.....', '..BEBBBBBEB.....', '..BBBBNBBBB.....', '..BBBWWWBBB.....', '...BBBBBBB......',
@@ -19,14 +23,15 @@ export function cat(): string {
 }
 
 export function splashHtml(hasVault: boolean, pad: boolean): string {
-  const steps = (hasVault ? BACK : NEW).map((t) => `<li>${t}</li>`).join('');
-  return `${cat()}<p class="pitch">A locked place on your phone for the things you may need to prove later.</p>
-    <p class="three">No account. No server. Two vaults: one for you, one for showing.</p>
-    <h2>${hasVault ? 'Welcome back' : 'New here?'}</h2>
-    <ol class="walk">${steps}</ol>
-    <button class="act full" id="begin">${hasVault ? 'Unlock' : 'Make my vault'}</button>
-    ${hasVault ? '' : '<div class="alt"><a href="#" id="haveBackup">I have a backup file</a></div>'}
-    <details class="hide"><summary>If someone checks your phone</summary>
-      <p>This can open as a plain notes page instead. To get in from there, type <code>::open</code> on its own line and press Enter. It fools a glance, not a search.</p>
-      <label class="fld"><input type="checkbox" id="padMode"${pad ? ' checked' : ''}> Open as a notes page from now on</label></details>`;
+  const top = hasVault
+    ? `<p class="pitch">Back on the bridge.</p><p class="three">Sealed tight. Zero servers. Everything stays on this phone.</p>`
+    : `<p class="pitch">Keep the receipts. Keep a fake drawer for whoever asks to look.</p>
+    <p class="three">Lives on your phone, never on a server, never asks your name. Two vaults in one locked box: one for the truth, one for grocery lists.</p>`;
+  const more = hasVault ? '' : `<ul class="brag"><li>Receipts that can't be gaslit.</li><li>Split your key across friends.</li><li>24 ways your phone is snitching on you.</li></ul>`;
+  return `<div class="catrow"><span class="says" id="says" role="status"></span><button type="button" class="catbtn" id="cat" aria-label="The cat">${cat()}</button></div>${top}
+    <button class="act full" id="begin">${hasVault ? 'Unlock' : 'Build my vault'}</button>
+    ${hasVault ? '' : '<div class="alt"><a href="#" id="haveBackup">Restore a backup</a></div>'}${more}
+    <details class="hide"><summary>Disguise this as a boring notepad</summary>
+      <p>Flip this and it opens as a dull notes page. To get in: press and hold the word count for a second and a half, or type <code>::open</code> on its own line. It fools a glance, not a search.</p>
+      <label class="fld"><input type="checkbox" id="padMode"${pad ? ' checked' : ''}> Open as a notepad from now on</label></details>`;
 }
