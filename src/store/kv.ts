@@ -1,5 +1,5 @@
 /** The whole vault is one opaque value in IndexedDB. Reads and writes are atomic. */
-const DB = 'scratchpad-cache', STORE = 'drafts', KEY = 'snapshot';
+const DB = 'scratchpad-cache', STORE = 'drafts', KEY = 'snapshot', DRAWN = 'order';
 function db(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
     const r = indexedDB.open(DB, 1);
@@ -17,3 +17,6 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 }
 export const loadBlob = async () => ((await tx('readonly', (s) => s.get(KEY))) as Uint8Array | undefined) ?? null;
 export const storeBlob = async (b: Uint8Array) => { await tx('readwrite', (s) => s.put(b, KEY)); };
+/** Which question cards were drawn: five small numbers, the same whether one vault exists or two. */
+export const loadDraw = async () => (await tx('readonly', (s) => s.get(DRAWN))) as unknown;
+export const storeDraw = async (d: Uint8Array | null) => { if (d) await tx('readwrite', (s) => s.put(d, DRAWN)); else await tx('readwrite', (s) => s.delete(DRAWN)); };

@@ -2,7 +2,8 @@ import { b64 } from '../core/bytes';
 import { calibrate, fingerprints, zeroRing, type Keyring } from '../core/keyring';
 import { createContainer, unlock, openWithDk, saveSlot, rewrapSlot, kdfOf, isContainer, SIZE } from '../core/container';
 import './app.css';
-import { loadBlob, storeBlob } from '../store/kv';
+import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
+import { CARDS, DRAW, fold, phraseFrom, weakness, packDraw, unpackDraw } from '../core/deck';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
@@ -24,6 +25,8 @@ const today = () => { const d = new Date(), z = (n: number) => String(n).padStar
 let nodes: Stored[] = [], branches: Branches = { cur: 'main', b: { main: { name: 'main', tip: null } } };
 let recs: Rec[] = [], ai: AiConfig | null = null, checks: string[] = [], tab = 'ledger';
 const MIN_PHRASE = 12;
+/** The cards drawn on this device, when it remembers them. Card numbers only. */
+let drawn: number[] | null = null;
 /** Kept on every text field: phone keyboards and password managers must not learn passphrase words. */
 const NOKB = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore';
 
@@ -70,9 +73,89 @@ function lockShell(inner: string) {
 }
 function fatal(msg: string) { lockShell(`<p>${esc(msg)}</p>`); }
 
+/** One answer field per drawn card. The question is the label and the only hint there is. */
+const answerFields = (draw: number[], p: string) => draw.map((c, i) =>
+  `<label class="fld q k${(c % 8) + 1}" for="${p}${i}"><b>${i + 1}</b>${esc(CARDS[c])}</label><input ${NOKB} type="${PWT}" class="pw" id="${p}${i}">`).join('');
+const answersOf = (p: string) => Array.from({ length: DRAW }, (_, i) => $<HTMLInputElement>(p + i).value);
+const clearAnswers = (p: string) => { for (let i = 0; i < DRAW; i++) $<HTMLInputElement>(p + i).value = ''; };
+
+/** Step one of making a vault, and the way back in when this device has forgotten the draw: pick cards, in order. */
+function showDeck(title: string, lead: string, done: (draw: number[]) => void, back?: [string, () => void]) {
+  const draw: number[] = [];
+  lockShell(`<h2>${title}</h2><p>${lead}</p>
+    <div class="deck" id="deck">${CARDS.map((q, i) => `<button type="button" class="qcard k${(i % 8) + 1}" data-c="${i}"><i></i><span>${esc(q)}</span></button>`).join('')}</div>
+    <button class="act full" id="go" disabled>Pick ${DRAW} cards</button>
+    <div class="alt">${back ? `<a href="#" id="bk">${back[0]}</a>` : ''}</div>`);
+  const paint = () => {
+    root.querySelectorAll<HTMLElement>('.qcard').forEach((b) => { const n = draw.indexOf(+b.dataset.c!); b.classList.toggle('on', n >= 0); b.querySelector('i')!.textContent = n >= 0 ? String(n + 1) : ''; });
+    const g = $<HTMLButtonElement>('go'); g.disabled = draw.length !== DRAW; g.textContent = draw.length === DRAW ? 'These are my cards' : `Pick ${DRAW - draw.length} more`;
+  };
+  $('deck').onclick = (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.qcard'); if (!b) return;
+    const c = +b.dataset.c!, at = draw.indexOf(c);
+    if (at >= 0) draw.splice(at, 1); else if (draw.length < DRAW) draw.push(c);
+    paint();
+  };
+  $('go').onclick = () => done([...draw]);
+  if (back) $('bk').onclick = (e) => { e.preventDefault(); back[1](); };
+}
+
 function showCreate() {
+  showDeck('Draw your five', `Pick ${DRAW} cards in the order you want to be asked. Your answers, in that order, become the key. Pick ones nobody who has lived with you could answer, and feel free to lie, as long as you lie the same way every time. Capitals do not matter.`,
+    showAnswers, ['Write my own passphrase instead', showCreatePlain]);
+  const alt = root.querySelector('.alt')!;
+  alt.insertAdjacentHTML('beforeend', `<label class="fld" for="rf">Or restore from a backup file</label><input type="file" id="rf" aria-label="Backup file"><div class="err" id="err"></div>`);
+  wireRestore();
+}
+function wireRestore() {
+  $<HTMLInputElement>('rf').onchange = async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+    const b = new Uint8Array(await f.arrayBuffer());
+    if (!isContainer(b)) return void ($('err').textContent = "That file isn't a backup from here.");
+    blob = b; await storeBlob(b); await storeDraw(null); drawn = null; showUnlock();
+  };
+}
+/** Step two: answer the cards, then answer them again from memory. Typing it twice is the only safety net there is. */
+function showAnswers(draw: number[]) {
+  let first: string | null = null, firstCover: string | null = null;
+  lockShell(`<form id="f"><h2 id="hd">Answer your cards</h2>
+    <p id="ld">There is no reset and no server that could hand these back. Nothing you type here is stored.</p>
+    ${answerFields(draw, 'a')}${peek}
+    <details style="margin:.8rem 0"><summary>A second vault behind cover answers (optional)</summary>
+      <p class="note">The same five cards, answered differently, open a different and separate vault in the same file. Put ordinary things in it. If you are ever made to open this, those are the answers you give. Nothing in the file shows whether a second vault exists. It can only be set up now, not added later.</p>
+      ${answerFields(draw, 'c')}</details>
+    <button class="act full" id="go">Next: once more from memory</button><progress id="pg" max="1" value="0" hidden></progress>
+    <div class="err" id="err"></div><div class="alt"><a href="#" id="bk">Pick different cards</a></div></form>`);
+  $('bk').onclick = (e) => { e.preventDefault(); showCreate(); };
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault(); const err = $('err'); err.textContent = '';
+    const a = answersOf('a'), c = answersOf('c'), hasCover = c.some((x) => fold(x));
+    const w = weakness(a) ?? (hasCover ? weakness(c) : null);
+    if (w) return void (err.textContent = (hasCover && !weakness(a) ? 'Cover answers: ' : '') + w);
+    const phrase = phraseFrom(a), cover = hasCover ? phraseFrom(c) : null;
+    if (cover === phrase) return void (err.textContent = 'The cover answers must be different from the real ones.');
+    if (first === null) {
+      first = phrase; firstCover = cover; clearAnswers('a'); clearAnswers('c');
+      $('hd').textContent = 'Once more, from memory'; $('ld').textContent = 'Same cards, same answers. If you set cover answers, those again too.';
+      $('go').textContent = 'Create vault'; root.querySelectorAll('input.pw').forEach((i) => i.classList.remove('plain')); $<HTMLInputElement>('a0').focus(); return;
+    }
+    if (phrase !== first || cover !== firstCover) { first = firstCover = null; $('hd').textContent = 'Answer your cards'; $('go').textContent = 'Next: once more from memory'; return void (err.textContent = "Those didn't match the first time. Start over: answer, then answer again."); }
+    await make(phrase, cover, draw);
+  });
+}
+async function make(a: string, q: string | null, draw: number[] | null) {
+  busy(true, 'Hardening the key…');
+  try {
+    const vaults = [{ pass: a, state: freshState() }, ...(q ? [{ pass: q, state: freshState() }] : [])];
+    const made = await createContainer<State>(vaults, await calibrate(), { onProgress: prog });
+    blob = made.blob; await storeBlob(blob); await storeDraw(draw ? packDraw(draw) : null); drawn = draw;
+    if (made.opened[1]) zeroRing(made.opened[1].ring);   // the other vault's key does not stay in memory
+    adopt(made.opened[0]); app();
+  } catch { busy(false); $('err').textContent = "Couldn't create the vault on this device."; }
+}
+function showCreatePlain() {
   lockShell(`<form id="f"><h2>Make your vault</h2>
-    <p>Make a passphrase out of real things: memories, names, a couple of non-sequiturs only you'd ever string together. Long and yours beats short and clever. It is never stored. There is no reset and no server that could hand it over.</p>
+    <p>Make a passphrase out of real things: memories, names, a couple of non-sequiturs only you'd ever string together. Long and yours beats short and clever. Capitals do not matter. It is never stored. There is no reset and no server that could hand it over.</p>
     <label class="fld" for="p1">Passphrase</label><input ${NOKB} type="${PWT}" class="pw" id="p1">
     <label class="fld" for="p2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="p2">${peek}
     <details style="margin:.8rem 0"><summary>A second vault behind a second passphrase (optional)</summary>
@@ -81,29 +164,16 @@ function showCreate() {
       <label class="fld" for="q2">Again</label><input ${NOKB} type="${PWT}" class="pw" id="q2"></details>
     <button class="act full" id="go">Create vault</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div>
-    <p class="note">After you're in, cut shards (Shards tab) and hand them to people you trust. Any k of them rebuild the vault without the passphrase.</p>
-    <div class="alt"><label class="fld" for="rf">Or restore from a backup file</label><input type="file" id="rf" aria-label="Backup file"></div></form>`);
-  $<HTMLInputElement>('rf').onchange = async (e) => {
-    const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
-    const b = new Uint8Array(await f.arrayBuffer());
-    if (!isContainer(b)) return void ($('err').textContent = "That file isn't a backup from here.");
-    blob = b; await storeBlob(b); showUnlock();
-  };
+    <div class="alt"><a href="#" id="bk">Use question cards instead</a></div></form>`);
+  $('bk').onclick = (e) => { e.preventDefault(); showCreate(); };
   $('f').addEventListener('submit', async (e) => {
-    e.preventDefault(); const v = (id: string) => $<HTMLInputElement>(id).value; const a = v('p1'), q = v('q1');
+    e.preventDefault(); const v = (id: string) => fold($<HTMLInputElement>(id).value); const a = v('p1'), q = v('q1');
     if (a.length < MIN_PHRASE) return void ($('err').textContent = 'Make it a whole phrase, not a word.');
     if (a !== v('p2')) return void ($('err').textContent = "Those two don't match.");
     if (q && q.length < MIN_PHRASE) return void ($('err').textContent = 'Second passphrase: make it a whole phrase too.');
     if (q && q !== v('q2')) return void ($('err').textContent = "The second passphrases don't match.");
-    if (q && q.normalize('NFKC') === a.normalize('NFKC')) return void ($('err').textContent = 'The two passphrases must be different.');
-    busy(true, 'Hardening the key…');
-    try {
-      const vaults = [{ pass: a, state: freshState() }, ...(q ? [{ pass: q, state: freshState() }] : [])];
-      const made = await createContainer<State>(vaults, await calibrate(), { onProgress: prog });
-      blob = made.blob; await storeBlob(blob);
-      if (made.opened[1]) zeroRing(made.opened[1].ring);   // the other vault's key does not stay in memory
-      adopt(made.opened[0]); app();
-    } catch { busy(false); $('err').textContent = "Couldn't create the vault on this device."; }
+    if (q && q === a) return void ($('err').textContent = 'The two passphrases must be different.');
+    await make(a, q || null, null);
   });
 }
 function prog(f: number) { const p = document.getElementById('pg') as HTMLProgressElement | null; if (p) p.value = f; }
@@ -111,19 +181,32 @@ function busy(on: boolean, label?: string) {
   const g = $<HTMLButtonElement>('go'); g.disabled = on; if (label && on) g.textContent = label;
   const p = document.getElementById('pg'); if (p) p.hidden = !on;
 }
-function showUnlock() {
-  lockShell(`<form id="f"><h2>Unlock</h2><p>Enter your passphrase.</p>
-    <input ${NOKB} type="${PWT}" class="pw" id="p1" aria-label="Passphrase">${peek}
+/** Opens with the folded phrase; a vault made before folding existed still opens exactly as typed. */
+async function tryOpen(typed: string) {
+  const f = fold(typed);
+  try { return await unlock<State>(blob!, f, { onProgress: prog }); }
+  catch (e) { if (f === typed) throw e; return unlock<State>(blob!, typed, { onProgress: prog }); }
+}
+function showUnlock(plain = false) {
+  const cards = drawn && !plain;
+  lockShell(`<form id="f"><h2>Unlock</h2><p>${cards ? 'Answer your cards. Capitals do not matter.' : 'Enter your passphrase.'}</p>
+    ${cards ? answerFields(drawn!, 'a') : `<input ${NOKB} type="${PWT}" class="pw" id="p1" aria-label="Passphrase">`}${peek}
     <button class="act full" id="go">Unlock</button><progress id="pg" max="1" value="0" hidden></progress>
     <div class="err" id="err"></div>
-    <div class="alt"><a href="#" id="rec">Lost the passphrase? Rebuild from shards</a></div>
+    <div class="alt"><a href="#" id="sw">${cards ? 'Type the whole passphrase instead' : 'I answered question cards'}</a><br><a href="#" id="rec">Lost it? Rebuild from shards</a></div>
     <p class="note">Key hardening: Argon2id, ${kdfOf(blob!).m / 1024} MiB × ${kdfOf(blob!).t}.</p></form>`);
   $('rec').onclick = (e) => { e.preventDefault(); showRecover(); };
+  $('sw').onclick = (e) => {
+    e.preventDefault();
+    if (cards) return showUnlock(true);
+    if (drawn) return showUnlock();
+    showDeck('Which five were yours?', 'This device does not remember your cards. Pick them again, in the order you answer them.', (d) => { drawn = d; showUnlock(); }, ['Back', () => showUnlock(true)]);
+  };
   $('f').addEventListener('submit', async (e) => {
-    e.preventDefault(); const a = $<HTMLInputElement>('p1').value; if (!a) return;
+    e.preventDefault(); const a = cards ? phraseFrom(answersOf('a')) : $<HTMLInputElement>('p1').value; if (!fold(a).replace(/[ /]/g, '')) return;
     busy(true, 'Opening…');
-    try { adopt(await unlock<State>(blob!, a, { onProgress: prog })); app(); }
-    catch { ring = null; busy(false); $<HTMLButtonElement>('go').textContent = 'Unlock'; $('err').textContent = "That passphrase didn't open the vault."; }
+    try { adopt(await tryOpen(a)); if (cards) await storeDraw(packDraw(drawn!)); app(); }
+    catch { ring = null; busy(false); $<HTMLButtonElement>('go').textContent = 'Unlock'; $('err').textContent = cards ? "Those answers didn't open the vault." : "That passphrase didn't open the vault."; }
   });
 }
 function showRecover() {
@@ -141,7 +224,7 @@ function showRecover() {
     const sh = parsed as NonNullable<(typeof parsed)[number]>[]; const k = sh[0].k;
     if (new Set(sh.map((s) => s.x)).size !== sh.length) return void (err.textContent = 'Two of those are the same shard.');
     if (sh.length < k) return void (err.textContent = `This split needs ${k} shards. You pasted ${sh.length}.`);
-    const a = $<HTMLInputElement>('p1').value, b = $<HTMLInputElement>('p2').value;
+    const a = fold($<HTMLInputElement>('p1').value), b = fold($<HTMLInputElement>('p2').value);
     if (a.length < MIN_PHRASE) return void (err.textContent = 'New passphrase: make it a whole phrase.');
     if (a !== b) return void (err.textContent = "The new passphrases don't match.");
     let dk: Uint8Array;
@@ -152,7 +235,7 @@ function showRecover() {
       // A phrase that already opens something in this file would hide this vault behind it for good.
       const taken = await unlock<State>(blob!, a, { onProgress: prog }).then((o) => { zeroRing(o.ring); return true; }, () => false);
       if (taken) { dk.fill(0); busy(false); return void (err.textContent = 'Choose a different passphrase.'); }
-      blob = await rewrapSlot(blob!, found.slot, dk, a, { onProgress: prog }); await storeBlob(blob);
+      blob = await rewrapSlot(blob!, found.slot, dk, a, { onProgress: prog }); await storeBlob(blob); await storeDraw(null); drawn = null;
       adopt(found); app(); toast('Vault rebuilt from shards');
     } catch { busy(false); err.textContent = "Couldn't re-seal the vault."; }
   });
@@ -329,7 +412,7 @@ function drawExport() {
   <div class="card"><label class="fld">Evidence bundle (.ward)</label>
     <p class="lead">A zip holding a print-ready record for a clerk or advocate, plus the raw entries so anyone can recompute every hash.</p>
     <p class="note warn">A plain .ward can be read by anyone who gets the file. Seal it with its own passphrase unless you are handing it over right now.</p>
-    <input ${NOKB} type="${PWT}" class="pw" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" class="full" aria-label="Export passphrase">
+    <input ${NOKB} type="${PWT}" class="pw full" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" aria-label="Export passphrase">
     <label class="fld" style="margin-top:.6rem"><input type="checkbox" id="formal"> Name the file as evidence (only when you are handing it to an advocate or a clerk)</label>
     <div style="margin-top:.7rem"><button class="act" id="mk">Download bundle</button></div></div>
   <div class="card"><label class="fld">Backup</label>
@@ -373,6 +456,7 @@ async function boot() {
   }
   try { blob = await loadBlob(); } catch { return fatal('This browser will not give durable storage here, so nothing can be sealed.'); }
   try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
+  try { drawn = unpackDraw(await loadDraw()); } catch { drawn = null; }
   isContainer(blob) ? showUnlock() : showCreate();
 }
 /** Called by the cover once the knock is typed. */

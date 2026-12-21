@@ -1,10 +1,10 @@
 {
   "name": "deception-pass",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/art.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "art": "node scripts/art.mjs"
@@ -14,6 +14,9 @@
     "fflate": "0.8.2"
   },
   "devDependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource/special-elite": "5.3.1",
     "@types/node": "^22.20.8",
     "typescript": "5.6.3",
     "vite": "5.4.11",

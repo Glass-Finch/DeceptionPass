@@ -63,3 +63,23 @@ Still open, stated plainly:
 - The practice drill and the real-shard check are wired into the Shards tab and browser-tested in Chromium.
 - text-stego.ts still has no screen.
 - Nothing has been run on a phone. Open questions for a real iPhone: whether Argon2id at 64 MiB survives Safari's memory limits (the ladder steps down if it throws, but a tab kill is not a throw), whether IndexedDB keeps a 4 MiB value across days when the site is not added to the Home Screen (Safari can evict after seven days of no use), and whether the idle lock fires in a backgrounded tab.
+
+## The deck (question cards), added in 2.2.0
+
+- **Someone who has lived with you knows your answers.** That is the threat this tool exists for, and memory
+  questions are exactly what a partner can answer. The screen says to pick cards they could not answer and to lie
+  consistently. It cannot check that you did.
+- **Short answers are weak.** Five answers must total 28 characters with at least 3 each and no repeats. That floor
+  stops "yes / no / cat", not a patient guesser who knows you. Argon2id at 64 MiB makes each guess slow; it does not
+  make a guessable answer unguessable.
+- **The draw is stored in the clear.** Five card numbers sit beside the vault so the unlock screen can ask the right
+  questions. Anyone who gets behind the knock sees which five questions you chose. They are the same five whether one
+  vault exists or two, so they say nothing about a second vault. They are not in a backup file.
+- **Choosing 5 of 24 in order adds about 22 bits only on a device that has forgotten the draw**, and none on one that
+  remembers it. Do not count on it.
+- **Lowercasing gives up a little.** Capitals no longer add anything. That was traded for not locking people out.
+- **Old vaults cost a second try.** A phrase with capitals is tried folded, then as typed. A wrong guess with capitals
+  therefore takes two key-hardening runs instead of one.
+- **No pictures made by an outside AI from your answers.** The answers are the key; sending them anywhere would hand
+  the key to a stranger. Any card art has to be drawn on the device.
+- **No custom questions yet.** A question you write yourself would be stored in the clear and tends to contain the answer.

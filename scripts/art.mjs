@@ -1,7 +1,7 @@
 // Fetches Maki's own artwork from her public site repo at a pinned commit, checks each file against a
 // pinned SHA-256, then shrinks it and strips all metadata. Does nothing when src/art is already there. sharp is not a project dependency.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const BASE = 'https://raw.githubusercontent.com/Glass-Finch/fl-domain-site/da0135f40f5ec1ac9c4e04fa2557dde3caabbefd/assets/images/';
 const ART = [
   ['blog/mushroom_art.png', '420a3d32bedb0ca2e7e4575627e8072bef21ad9e6570383fb066e9995b2d0160', 'ink.webp', 1400, 55, true],
@@ -22,4 +22,19 @@ for (const [path, sha, out, width, quality, grey] of ART) {
   if (grey) img = img.greyscale();
   await img.webp({ quality }).toFile('src/art/' + out);
   console.log('art:', out);
+}
+
+// Typefaces come from npm (pinned exact versions in package.json), are checked against pinned hashes, and are
+// copied next to the art so the browser only ever asks this origin for them.
+const FONTS = [
+  ['@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2', 'd0bc6f52b5c65cd8c84ad662d1723ab28485731353b120f08aa58f9cf88123cb', 'fraunces.woff2'],
+  ['@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2', '4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd', 'figtree.woff2'],
+  ['@fontsource/special-elite/files/special-elite-latin-400-normal.woff2', '770493d84cbb753cd0573d0f014550583138f40469d137e310d239593a1949d8', 'elite.woff2'],
+];
+for (const [path, sha, out] of FONTS) {
+  if (existsSync('src/art/' + out)) continue;
+  const buf = readFileSync('node_modules/' + path);
+  if (createHash('sha256').update(buf).digest('hex') !== sha) throw new Error(`font: ${out} does not match its pinned hash`);
+  writeFileSync('src/art/' + out, buf);
+  console.log('font:', out);
 }

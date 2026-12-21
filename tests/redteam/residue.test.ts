@@ -47,8 +47,8 @@ describe('red-team: residue a stranger can read in DevTools', () => {
     expect(bad).toEqual([]);
   });
 
-  it('no artwork is fetched before the knock, and what ships carries no metadata', () => {
-    const early = entryClosure().filter((f) => /\.webp/.test(text(f))).map(rel);
+  it('no artwork or typeface is fetched before the knock, and what ships carries no metadata', () => {
+    const early = entryClosure().filter((f) => /\.(webp|woff2)/.test(text(f))).map(rel);
     expect(early).toEqual([]);
     const tagged = all.filter((p) => p.endsWith('.webp')).filter((p) => /EXIF|XMP |ICCP/.test(text(p))).map(rel);
     expect(tagged).toEqual([]);
@@ -59,7 +59,7 @@ describe('red-team: residue a stranger can read in DevTools', () => {
   });
 
   it('every emitted file has an anonymous hashed name', () => {
-    const bad = all.map(rel).filter((n) => n !== 'index.html' && !/^assets\/[A-Za-z0-9_-]{8}\.(js|css|wasm|webp)$/.test(n));
+    const bad = all.map(rel).filter((n) => n !== 'index.html' && !/^assets\/[A-Za-z0-9_-]{8}\.(js|css|wasm|webp|woff2)$/.test(n));
     expect(bad).toEqual([]);
   });
 

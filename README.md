@@ -41,3 +41,5 @@ Storage bridge and exporter started from Gemini's drafts; the fixes applied are 
 Chromium run against the production build: create vault (2.7 s at 64 MiB × 3), seal receipts and a login, cut 5 shards, verify chain, download plain and sealed bundles, download the database backup and confirm neither the receipt text nor the secret appears in its bytes, second tab refused, reload, wrong phrase refused, right phrase opens with the same root, 2 shards refused, 3 shards recover everything under a new phrase, old phrase then refused. Zero console errors.
 
 **Not checked:** Safari and Firefox; phones; the three model endpoints against live keys (request shapes are written to their documented APIs and the parser is tested, but no real call has been made).
+
+What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/HOLES.md](docs/HOLES.md).

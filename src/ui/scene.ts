@@ -21,11 +21,11 @@ export function scene(kind: 'hero' | 'band' = 'hero'): string {
   return `<svg class="scene ${kind}" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c091f"/><stop offset=".38" stop-color="#241f49"/><stop offset=".6" stop-color="#39346a"/><stop offset=".74" stop-color="#db5fa1"/><stop offset=".84" stop-color="#f66e5c"/><stop offset=".92" stop-color="#fcc687"/></linearGradient></defs>
   <rect width="400" height="240" fill="url(#sky)"/>
-  <g fill="#ededfc">${stars()}</g>
+  <g class="stars" fill="#ededfc">${stars()}</g>
   <circle class="sun" cx="258" cy="170" r="44" fill="#ffd16b"/>
   <path d="M0 178 C40 160 86 160 122 172 C156 160 196 152 236 168 C282 152 344 158 400 170 V196 H0Z" fill="#39346a" opacity=".9"/>
   <rect y="188" width="400" height="52" fill="#161332"/>
-  <g stroke="#ffd16b" stroke-linecap="round" opacity=".55"><path d="M222 196 H296" stroke-width="1.6"/><path d="M236 204 H284" stroke-width="1.3"/><path d="M246 212 H274" stroke-width="1"/><path d="M40 208 H92 M318 222 H372 M120 226 H170" stroke-width=".8" opacity=".6"/></g>
+  <g class="tide" stroke="#ffd16b" stroke-linecap="round" opacity=".55"><path d="M222 196 H296" stroke-width="1.6"/><path d="M236 204 H284" stroke-width="1.3"/><path d="M246 212 H274" stroke-width="1"/><path d="M40 208 H92 M318 222 H372 M120 226 H170" stroke-width=".8" opacity=".6"/></g>
   <g fill="${dark}">
     <path d="M0 122 C28 114 60 120 86 142 L98 190 H0Z"/><path d="M400 112 C362 106 332 118 312 142 L300 190 H400Z"/>
     <path d="M172 190 L182 154 C194 144 214 144 226 154 L236 190Z"/>
