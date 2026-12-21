@@ -60,3 +60,45 @@ What is still open, for Gemini and Maki:
 - **Pictures.** Reaction GIFs, memes, her own photos: she picks hers out of a grid, in order. Easier than typing. Needs many pictures to be strong, cannot ship other people's copyrighted images, and her own photos would sit on the device.
 - **Practice.** Ask her to unlock again the next day, then in three days, then in a week, so the answers set.
 - **Someone who knows her.** Real memories are the ones a partner may know. Asking for the sensory detail, and for memories from before him, narrows that. It does not close it.
+
+## New rooms Maki has asked for (21 Dec 2026), not built
+
+Each is written as: what the person gets, what it would be built from, and what could go wrong. The outside sources
+below come from Frank's own knowledge unless a link was checked today; every one needs checking before it is built on.
+
+### 1. Say This (rights in the moment)
+- **Gets:** one big-print card to read aloud when stopped, questioned or at the door. "I am using my right to stay silent. I do not agree to a search. I want a lawyer. Am I free to go?" Versions for a traffic stop, a knock at the door, an arrest, an immigration agent, a school or hospital. English and Spanish first. Works with no signal.
+- **Also:** one tap to start an audio recording that is sealed as a receipt; one tap to text a chosen person "I have been stopped" with the time.
+- **Built from:** rights wording published by the ACLU, the National Lawyers Guild and the Immigrant Legal Resource Center (their red cards). Use their wording, credit them, do not improvise law.
+- **Lawyers in the moment:** there is no service that hands a stranger a lawyer on the spot. What exists: National Lawyers Guild legal-support hotlines in some cities, public defender offices, state legal-aid directories (LawHelp.org), immigration legal directories (ImmigrationLawHelp.org), local bail funds. The room would hold her own numbers, entered ahead of time, and a directory by state.
+- **Risk:** rights differ by state and by who is asking. A wrong card is worse than none. Needs a lawyer's read before release.
+
+### 2. Papers (immigrants and mixed-status families)
+- **Gets:** a family plan (who picks up the kids, who has power of attorney, where the documents are), sealed copies of documents, an emergency sheet for a caregiver, a know-your-rights card for the door, the numbers to call if someone is taken.
+- **Built from:** ILRC family preparedness plan and red cards; NILC and United We Dream rights material; ICE's public detainee locator and the immigration court's public case-status line (both are look-ups by number, to link out to, not to scrape); Freedom for Immigrants' detention hotline; ImmigrationLawHelp.org.
+- **Risk:** a list of a family's documents and statuses is the most dangerous thing this tool could hold. It must live in the vault, never in the clear, and never in the second vault.
+- **Line:** this is plans, rights and documents. It is not a tool for tracking named officers or their homes.
+
+### 3. Where Is Safe (trans people), from TransTrackr
+- **Gets:** Maki's TransTrackr map inside the app, offline: state by state, healthcare, ID documents, discrimination law, schools, family law, shield laws. "I have to drive through these four states" as a route check. A document checklist for a name and marker change, by state.
+- **Built from:** TransTrackr's own `states-data.json` (per state, per topic, each with a date). Its data is dated June 2025 and is now 18 months old; it has to be refreshed before anyone relies on it. Sources to refresh from: Movement Advancement Project equality maps (checked today: they publish state-by-state trans policy maps), the Trans Legislation Tracker, Erin in the Morning's risk map, LegiScan or OpenStates for bill text. Refuge Restrooms has an open API for safe bathrooms.
+- **Risk:** stale law data sends someone into the wrong state. Every entry needs its date on screen.
+
+### 4. Plain Words (what companies do with your data, and how to make them stop)
+- **Gets:** for each big company, five lines a child could read: what they collect, who they sell it to, how long they keep it, how to see it, how to delete it. A button that writes the deletion request for her to send.
+- **Built from:** Terms of Service; Didn't Read (grades and plain summaries, has an API); JustDeleteMe (open list of how to delete each account and how hard it is); Yael Grauer's data-broker opt-out list; Privacy Rights Clearinghouse's data broker database; open-source request-letter generators such as datarequests.org; California's Delete Act one-stop deletion platform for brokers.
+- **Risk:** a summary written by a model can be wrong about a legal document. Summaries should come from the sources above or be checked by a person, and carry a date.
+
+### 5. Starwoven (a room for talking to God, or to yourself)
+- **Gets:** Maki's Starwoven inside the vault: ask one question, several voices answer, one weaves them. For someone alone in the worst week of her life.
+- **Built from:** Maki's `starwoven-site` (five models and a weaver), and the model plumbing this app already has.
+- **Risk:** every remote model sees the question. Default has to be a model on the device, or a plain warning and a choice each time. What is asked and answered stays in the vault.
+
+### 6. Picture keys (memes, reaction GIFs, her own photos)
+See "The memory question" above.
+
+## What to do first, Frank's proposal
+
+Say This first: it is small, offline, needs no outside service, and helps on the worst day. Then Where Is Safe, because
+Maki already built the data shape. Papers and Plain Words need a lawyer and fresh sources. Starwoven needs the
+on-device model question answered.
