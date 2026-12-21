@@ -2,6 +2,42 @@
 
 A Glass Finch build by Maki. A locked place on your own phone for the things you may need to prove later. No account, no server, nothing sent anywhere. MIT licence.
 
+## Who this is for
+
+- **Dee, who still lives with him.** She needs to write down what he said tonight in under a minute, have it lock the second she puts the phone down, and have something survivable to hand over if he makes her open it.
+- **Rosa, who has left.** She needs to know what on her phone is still telling him where she is, and to hand her advocate one file that can be trusted.
+- **Sam, the advocate.** She needs to check that a record was not edited after the fact before she stands behind it.
+- **Lupe, stopped on her way home.** She needs to be told what to say one line at a time, in Spanish, with no signal and nothing to unlock.
+- **Marcus, in the back of the car.** He needs to tell his people he has been arrested, where he is and what he needs, before the phone is taken.
+- **Ren, with police at the door for a welfare check,** and **Tia, who is Deaf and uses a wheelchair.** They need the words for what they can refuse and what they need to be safe, on a screen an officer can read.
+
+Every story, with what is done and what is not, is in [docs/USER-STORIES.md](docs/USER-STORIES.md).
+
+## Why this exists
+
+On May 24, 2022, in Uvalde, Texas, hundreds of officers waited in a school hallway for more than an hour. The lesson people took from it is not a cynical one. It is a practical one: the institution may not open the door for you, so ordinary people need their own way to know their rights, keep their own record, and prove what happened.
+
+Deception Pass is built on one rule. **The person holding the phone is the only one who holds the data.** There is no account to subpoena, no server to breach, no company to pressure, and no analytics to sell. If Glass Finch disappeared tomorrow, every vault would keep working.
+
+## Why contribute
+
+This is a tool for the worst week of somebody's life, and it is not finished. The gaps are written down in plain words in [docs/HOLES.md](docs/HOLES.md). The ones where a few hours of your skill changes what a stranger can survive:
+
+- **Lawyers.** The rights cards have not had a legal review. State-by-state text will not ship without sources.
+- **Native Spanish speakers, and speakers of any other language.** The Spanish is unreviewed. Machine translation of rights language can be wrong in ways that hurt people.
+- **Anyone with a real iPhone or Android phone.** It has only been checked in Chromium at phone size.
+- **Cryptographers and security people.** Read [THREAT-MODEL.md](THREAT-MODEL.md), run the red-team suite, and try to break it. A hole found here is a hole not found by an abuser.
+- **Advocates and survivors.** Tell us where it is wrong about real life. That feedback outranks any code.
+- **Builders.** Sealed photo and audio receipts, an offline install, and outside timestamps are the next three things on the list.
+
+It is MIT licensed. Take it, fork it, put your own name on it, ship it to the people you serve.
+
+## The bigger picture
+
+Most safety software asks you to trust a company. This asks you to trust arithmetic, and lets you check the arithmetic. One fixed-size file, two vaults that cannot be told apart, no server at all, and a build that fits in a browser tab: that pattern is not limited to this app. The same stack can carry medical records, union organizing notes, a journalist's sources, or a family's immigration papers.
+
+The aim is what Maki calls the ultimate citizens app, in five jobs: keep your proof, know your rights, know where you stand, follow the money, and find help and help back. The first two are built. The rest are specified in [docs/PLAN.md](docs/PLAN.md) and waiting for hands.
+
 ## What it does (2.5.2)
 
 - **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
