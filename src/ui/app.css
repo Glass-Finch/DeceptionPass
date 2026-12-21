@@ -95,12 +95,10 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;backgrou
 .tab[aria-selected=true]{color:var(--sun)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--paper);color:var(--ink);font-family:var(--type);padding:.5rem 1rem;border-radius:6px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 .toast.show{opacity:1}
-/* her own art, behind the knock only */
-.rainbow{display:flex;height:4px}.rainbow i{flex:1}
-.rainbow i:nth-child(1){background:var(--k1)}.rainbow i:nth-child(2){background:var(--k2)}.rainbow i:nth-child(3){background:var(--k3)}.rainbow i:nth-child(4){background:var(--k4)}.rainbow i:nth-child(5){background:var(--k5)}.rainbow i:nth-child(6){background:var(--k6)}.rainbow i:nth-child(7){background:var(--k7)}.rainbow i:nth-child(8){background:var(--k8)}
-.doorrow{display:flex;gap:1rem;align-items:flex-end;margin-bottom:.9rem}.doorrow h2{margin:0 0 .3rem}
-.door{display:block;width:64px;height:auto;margin:-3.4rem 0 .6rem;position:relative;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
-.inkstrip{display:block;width:100%;height:auto;filter:invert(1);mix-blend-mode:screen;opacity:.42;margin-top:1.4rem}
-.savefile{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:.9rem;image-rendering:pixelated}
+/* her own art, behind the knock only: all of it hangs off this stylesheet, which loads after the knock */
+.hero::after,.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;z-index:2;background:linear-gradient(90deg,var(--k1) 0 12.5%,var(--k2) 0 25%,var(--k3) 0 37.5%,var(--k4) 0 50%,var(--k5) 0 62.5%,var(--k6) 0 75%,var(--k7) 0 87.5%,var(--k8) 0)}
+.lockcard::before{content:"";display:block;width:64px;height:95px;margin:-3.4rem 0 .6rem;position:relative;z-index:3;background:url(../art/door.webp) center/contain no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.gate::after,footer::after{content:"";display:block;width:100%;aspect-ratio:2549/511;margin-top:1.4rem;background:url(../art/ink.webp) center/100% auto no-repeat;filter:invert(1);mix-blend-mode:screen;opacity:.42}
+.card:has(#raw)::before{content:"";display:block;width:100%;aspect-ratio:3000/1453;border-radius:8px;margin-bottom:.9rem;background:url(../art/save.webp) center/cover no-repeat;image-rendering:pixelated}
 @media (min-width:760px){.top .scene{height:170px}.hero .scene{height:min(48vh,420px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
