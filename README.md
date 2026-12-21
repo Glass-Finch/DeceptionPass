@@ -2,6 +2,8 @@
 
 **Your rights, your proof, your phone. Nobody else's.**
 
+**Live at [deception-pass.vercel.app](https://deception-pass.vercel.app/).** Open it once and it keeps working offline, with no account and nothing to install.
+
 When there is a flashlight in your face, you do not get to look anything up. When someone makes you unlock your phone, you do not get to say no. When you finally tell someone what happened, the first thing they ask is whether you can prove it.
 
 Deception Pass is built for those three moments.
@@ -84,7 +86,7 @@ src/store/    kv.ts: the container and the remembered draw, two values in one In
 src/export/   ward.ts
 src/ai/       provider.ts
 src/ui/       boot, splash, saythis, main, lock, scene, triage, plays, app.css, base.css (first-paint reset and the veil)
-src/art/      Maki's artwork and three typefaces, loaded only inside the app
+src/art/      Maki's artwork and three typefaces
 scripts/      art.mjs: fetches art and fonts at pinned versions and refuses anything whose hash is off
 tests/        unit tests and tests/redteam
 docs/         PLAN.md, USER-STORIES.md, STACK.md, HOLES.md (what is weak), INFLUENCES.md
