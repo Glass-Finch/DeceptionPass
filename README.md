@@ -53,9 +53,9 @@ The aim is what Maki calls the ultimate citizens app, in five jobs: keep your pr
 
 ---
 
-## The spec: what is built (2.5.2)
+## The spec: what is built (2.6.0)
 
-- **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
+- **Opens by name** on a splash page that says what this is and walks a new or returning person in. There is no cover screen and no disguise. The deniability is the second vault, not a fake notepad: a tool someone opens in a crisis should not make them find a hidden door first.
 - **Say This.** Rights cards for a stop, a car stop, a knock at the door, an arrest, ICE, a protest, jail, immigration detention, a mental-health hold and an access need. One question at a time, then one line at a time, in English and Spanish, with no unlock needed. A big yellow screen shows a line to an officer. It also has a getting-ready list for before anything happens, a list of things you can ask for, and a message to your people that fills in the time and place and opens in your own texts or email. Nothing is sent unless you send it.
 - **The deck.** You draw 5 of 24 question cards in an order. Each asks for a real memory and its sensory detail; your answers, lowercased, are the passphrase. A freehand passphrase is still allowed.
 - **Two vaults in one file.** One fixed 4 MiB container in IndexedDB. The same five cards with different answers open a second, separate vault. Nothing in the file shows whether it exists.
@@ -83,7 +83,7 @@ src/core/     bytes, keyring, container (two-vault file), deck (question cards),
 src/store/    kv.ts: the container and the remembered draw, two values in one IndexedDB store
 src/export/   ward.ts
 src/ai/       provider.ts
-src/ui/       boot, splash, saythis, main, cover (the notes page), lock, scene, triage, plays, app.css, cover.css
+src/ui/       boot, splash, saythis, main, lock, scene, triage, plays, app.css, base.css (first-paint reset and the veil)
 src/art/      Maki's artwork and three typefaces, loaded only inside the app
 scripts/      art.mjs: fetches art and fonts at pinned versions and refuses anything whose hash is off
 tests/        unit tests and tests/redteam
@@ -100,6 +100,20 @@ Checked in Chromium at phone size against the production build: see CHANGELOG.md
 **Not checked:** a real iPhone, Safari, Firefox, Android; the model endpoints against live keys.
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/HOLES.md](docs/HOLES.md). Who it does and does not stop: [THREAT-MODEL.md](THREAT-MODEL.md).
+
+## The family
+
+Deception Pass is the hardest case of one idea that runs through a small family of tools: your data is yours, and nothing should sit between you and the people looking for you.
+
+| Project | What it does | Why it belongs here |
+| --- | --- | --- |
+| **[King Maki Lisk](https://github.com/makijurowski/KingMakiLisk)** | The hub. One page that links to everything and answers to nobody. | The front door. This tool is the room where the principle gets tested under pressure. |
+| **[image-password](https://github.com/Glass-Finch/image-password)** | A gate you pass by recognising pictures only the invited would know. | Where "memories are the key" first learned to walk, before it had to protect anyone. |
+| **[TransTrackr](https://github.com/Glass-Finch/transtrackr)** | A map of the state laws that decide whether trans people are safe where they stand. | The sibling that tells you where the ground is solid, while this one hides what you carry. |
+
+## Contributing and house docs
+
+Before you touch anything, read [THREAT-MODEL.md](THREAT-MODEL.md) and [docs/HOLES.md](docs/HOLES.md). This is a tool for people in danger, so the rules are stricter here than anywhere else in the family: [CONTRIBUTING.md](CONTRIBUTING.md) says how to help without making it worse, [CODE-STYLE.md](CODE-STYLE.md) covers the invariants you must not break (the two-vault container, the strict CSP, no external requests), [BRAND-KIT.md](BRAND-KIT.md) is the look, and [STYLE-GUIDE.md](STYLE-GUIDE.md) says why this README stays plain and grave while the rest of the family gets to be funny.
 
 ## Source
 
