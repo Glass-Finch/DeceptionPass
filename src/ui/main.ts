@@ -5,6 +5,10 @@ import './app.css';
 import { loadBlob, storeBlob } from '../store/kv';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
+import doorArt from '../art/door.webp';
+import inkArt from '../art/ink.webp';
+import saveArt from '../art/save.webp';
+const RAINBOW = '<div class="rainbow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
 import { TRIAGE, TRIAGE_IDS } from './triage';
 import { startKennyDrill, attemptKennyResurrection, dryRunRealShards, type KennySession } from '../core/kenny';
 import { split, combine, encodeShare, decodeShare } from '../core/shamir';
@@ -64,8 +68,8 @@ async function addNode(kind: string, text: string, tags: string) {
 /* ---------- lock screens ---------- */
 function lockShell(inner: string) {
   document.title = 'Scratchpad';
-  root.innerHTML = `<div class="gate"><div class="hero">${scene('hero')}<div class="mark"><h1>Deception Pass</h1><p class="coords">48°24′N 122°39′W</p></div></div>
-    <div class="wrap"><div class="lockcard">${inner}</div></div></div>`;
+  root.innerHTML = `<div class="gate"><div class="hero">${scene('hero')}<div class="mark"><h1>Deception Pass</h1><p class="coords">48°24′N 122°39′W</p></div></div>${RAINBOW}
+    <div class="wrap"><div class="lockcard"><img class="door" src="${doorArt}" alt="" width="64" height="95">${inner}</div><img class="inkstrip" src="${inkArt}" alt="" loading="lazy"></div></div>`;
   wirePeek();
 }
 function fatal(msg: string) { lockShell(`<p>${esc(msg)}</p>`); }
@@ -169,9 +173,9 @@ const TABS: [string, string, string][] = [['check', 'Check', 'Before you trust t
 let clock = 0;
 function app() {
   root.innerHTML = `<div class="app"><header class="top">${scene('band')}<div class="topline"><div><h1>Deception Pass</h1><p class="status" id="idle"></p></div>
-      <button class="lockbtn" id="lockNow">Lock</button></div></header>
+      <button class="lockbtn" id="lockNow">Lock</button></div></header>${RAINBOW}
     <div class="wrap"><main id="main"></main>
-    <footer>Argon2id (${kdfOf(blob!).m / 1024} MiB × ${kdfOf(blob!).t}), BLAKE3 key-splitter, AES-256-GCM over one fixed 4 MiB container. Sealed on this device: no account, no server. What is real crypto and what is convenience is written down in THREAT-MODEL.md.</footer></div>
+    <footer>Argon2id (${kdfOf(blob!).m / 1024} MiB × ${kdfOf(blob!).t}), BLAKE3 key-splitter, AES-256-GCM over one fixed 4 MiB container. Sealed on this device: no account, no server. What is real crypto and what is convenience is written down in THREAT-MODEL.md.<img class="inkstrip" src="${inkArt}" alt="" loading="lazy"></footer></div>
     <nav class="tabs" id="tabs" role="tablist"></nav></div>`;
   $('lockNow').onclick = (e) => { e.preventDefault(); lockNow(); };
   const tick = () => { const el = document.getElementById('idle'); if (!el || !guard) return; const r = guard.remaining(); el.textContent = `Locks itself in ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')} if you walk away`; };
@@ -329,10 +333,10 @@ function drawExport() {
   <div class="card"><label class="fld">Evidence bundle (.ward)</label>
     <p class="lead">A zip holding a print-ready record for a clerk or advocate, plus the raw entries so anyone can recompute every hash.</p>
     <p class="note warn">A plain .ward can be read by anyone who gets the file. Seal it with its own passphrase unless you are handing it over right now.</p>
-    <input ${NOKB} type="${PWT}" class="pw" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" class="full" aria-label="Export passphrase">
+    <input ${NOKB} type="${PWT}" class="pw full" id="xp" placeholder="export passphrase (leave empty for a plain bundle)" aria-label="Export passphrase">
     <label class="fld" style="margin-top:.6rem"><input type="checkbox" id="formal"> Name the file as evidence (only when you are handing it to an advocate or a clerk)</label>
     <div style="margin-top:.7rem"><button class="act" id="mk">Download bundle</button></div></div>
-  <div class="card"><label class="fld">Backup</label>
+  <div class="card"><img class="savefile" src="${saveArt}" alt="" loading="lazy"><label class="fld">Backup</label>
     <p class="lead">The whole vault as one sealed file, always the same size. It opens with the same passphrase or the same shards. Restore it from the first screen on a device with no vault.</p>
     <button class="act ghost" id="raw">Download backup</button></div>`;
   $('cp').onclick = () => r && copy(r);
