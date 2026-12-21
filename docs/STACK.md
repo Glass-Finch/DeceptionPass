@@ -37,7 +37,7 @@ What this is built from, what each piece is for, and what was left out on purpos
 | Storage | One fixed 4 MiB value in IndexedDB | Fixed size hides how much is inside. One value writes all-or-nothing. SQLite was removed. |
 | Recovery | Shamir secret sharing over GF(256), own code, tested | Any k of n people rebuild the key. No server to ask. |
 | Compression and export | `fflate` | Zip for evidence bundles; deflate inside the container. |
-| Look | Hand-written CSS in OKLCH-derived colours, inline SVG drawn in code, three self-hosted typefaces, Maki's artwork | Nothing fetched from anyone else. All of it loads after the notes page, never before. |
+| Look | Hand-written CSS in OKLCH-derived colours, inline SVG drawn in code, three self-hosted typefaces (Outfit, Caveat, Special Elite), Maki's artwork | Nothing fetched from anyone else. All of it loads after the notes page, never before. |
 | Models (optional) | Ollama on the device; DeepSeek, Gemini or any OpenAI-compatible endpoint with her own key | Off unless she sets it up. Nothing from the vault leaves without her pressing the button. |
 | Tests | Vitest: unit tests plus a red-team suite that builds the real app and attacks it; Playwright phone-size runs before every release | 87 tests. Every release is run in a browser at 393 px before it ships. |
 | Hosting | Vercel, static files only | Could be any static host. Whoever hosts it can change it, which is the biggest open risk. |

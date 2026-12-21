@@ -34,8 +34,8 @@ for (const [path, sha, out, width, quality, grey] of ART) {
 // Typefaces come from npm (pinned exact versions in package.json), are checked against pinned hashes, and are
 // copied next to the art so the browser only ever asks this origin for them.
 const FONTS = [
-  ['@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2', 'd0bc6f52b5c65cd8c84ad662d1723ab28485731353b120f08aa58f9cf88123cb', 'fraunces.woff2'],
-  ['@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2', '4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd', 'figtree.woff2'],
+  ['@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2', '6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887', 'outfit.woff2'],
+  ['@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2', '891951df5e8b5b0f0bc760d31375405e795c666b5add70437de12d4a6482b33f', 'caveat.woff2'],
   ['@fontsource/special-elite/files/special-elite-latin-400-normal.woff2', '770493d84cbb753cd0573d0f014550583138f40469d137e310d239593a1949d8', 'elite.woff2'],
 ];
 for (const [path, sha, out] of FONTS) {

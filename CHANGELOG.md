@@ -9,6 +9,8 @@ Newest first. Each entry says what changed for the person using it, then what wa
   length. English and Spanish. Works with no signal and without unlocking; on the front page and the unlock screen.
 - Six situations: street, car, door, arrest, immigration agent, protest. Each also has a full card: say, do, do not.
 - The picture at the top shrinks on these screens so the words come first.
+- **New typography**, after Maki called the last set ugly: Outfit for everything read or pressed and Caveat for anything said by hand
+  (both from her own sites), with the typewriter face kept only for text that has been typed and sealed.
 - Model presets updated to names confirmed on the providers' own pages. The old DeepSeek preset pointed at a name
   retired in July 2026.
 - New docs: docs/STACK.md; the big picture added to docs/USER-STORIES.md; Gemini's Receipts spec checked in docs/PLAN.md.
