@@ -1,6 +1,19 @@
 # Deception Pass
 
-A Glass Finch build by Maki. A locked place on your own phone for the things you may need to prove later. No account, no server, nothing sent anywhere. MIT licence.
+**Your rights, your proof, your phone. Nobody else's.**
+
+When there is a flashlight in your face, you do not get to look anything up. When someone makes you unlock your phone, you do not get to say no. When you finally tell someone what happened, the first thing they ask is whether you can prove it.
+
+Deception Pass is built for those three moments.
+
+- **It tells you what to say.** One line at a time, in English and Spanish, for a stop, a knock at the door, an arrest, ICE, a protest, jail, a mental-health hold. No signal needed and nothing to unlock.
+- **It keeps what happened.** A sealed record on your own phone that shows if anyone has changed it afterwards.
+- **It gives you something to hand over.** A second vault, opened by different answers, for the person who demands to look. Nothing in the file shows that the first one exists.
+- **It lets your people hold the spare keys.** Three friends can each keep a piece. No single one of them can open it, and losing your phone is not losing your proof.
+
+It is free. There is no account, no server, no tracking, and nothing is sent anywhere unless you send it. The whole thing fits in a browser tab and keeps working if the people who made it vanish.
+
+A Glass Finch build by Maki, who built it because she needed it. MIT licence.
 
 ## Who this is for
 
@@ -38,7 +51,9 @@ Most safety software asks you to trust a company. This asks you to trust arithme
 
 The aim is what Maki calls the ultimate citizens app, in five jobs: keep your proof, know your rights, know where you stand, follow the money, and find help and help back. The first two are built. The rest are specified in [docs/PLAN.md](docs/PLAN.md) and waiting for hands.
 
-## What it does (2.5.2)
+---
+
+## The spec: what is built (2.5.2)
 
 - **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
 - **Say This.** Rights cards for a stop, a car stop, a knock at the door, an arrest, ICE, a protest, jail, immigration detention, a mental-health hold and an access need. One question at a time, then one line at a time, in English and Spanish, with no unlock needed. A big yellow screen shows a line to an officer. It also has a getting-ready list for before anything happens, a list of things you can ask for, and a message to your people that fills in the time and place and opens in your own texts or email. Nothing is sent unless you send it.
@@ -89,3 +104,13 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/H
 ## Source
 
 This repository, [Glass-Finch/DeceptionPass](https://github.com/Glass-Finch/DeceptionPass), is the home of the code. Every push to `main` builds and deploys the site.
+
+## Who makes this
+
+**Maki Lisk** (King Maki Lisk) is a software and data engineer who came up through Apprenti at Microsoft and went on to Northwestern Mutual. She is also an author, an artist, a mother of eight, and a write-in candidate for president. She designs and directs everything in this repository.
+
+**Glass Finch Development Studios** is her open-source studio. It builds privacy and safety tools for people who need them and gives them away under the MIT licence.
+
+**Cerebral Magic** is the company she founded in 2026. It is the home of her healing, coaching and creative work: [CerebralMagic.co](https://cerebralmagic.co).
+
+Everything she makes is in one place at [king-maki-lisk.vercel.app](https://king-maki-lisk.vercel.app).
