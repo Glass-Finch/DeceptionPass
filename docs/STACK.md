@@ -67,3 +67,9 @@ What this is built from, what each piece is for, and what was left out on purpos
 | The Receipts | A scheduled job with API keys, writing static files | Where the job runs; who checks what a model wrote about a named politician |
 | Sharing recordings or locations between people | A server, or peer-to-peer | This is the first thing that would break "no server". It needs its own threat model. |
 | Papers | Sealed attachments first | Nothing sensitive goes in before a real iPhone proves storage lasts |
+
+## Added in 2.5.1
+
+- Say This uses three phone features and no server: `sms:` and `mailto:` links, the Web Share sheet where the browser has one, and the Geolocation prompt on one tap. Each hands data to the phone, never to us.
+- One outbound link carries words off the device: the Google Translate link, on a tap, public guidance only.
+- A third site now exists: the Maki Lisk hub, one static HTML file.

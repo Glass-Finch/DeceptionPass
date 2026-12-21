@@ -5,9 +5,16 @@ Newest first. Each entry says what changed for the person using it, then what wa
 ## 2.5.1 (2026-12-21)
 
 - Say This gains "Before you go out": a getting-ready list reached from the first question, in English and Spanish. Numbers on your arm, a list of who to call, an inventory of what you carry (photographed and sent to someone you trust), cash with a known amount, what to leave at home, admit nothing, police may lie to you, give nothing you do not have to, one crime at a time, and what to ask for when property is taken. The list is Maki's, from her own losses at booking.
+- **Rights at every step.** Four new cards and walkthroughs: In jail, In immigration detention, Welfare check or held for mental health (you do not have to open the door; what law, how long, when is the hearing; the patients' rights advocate; refusing medication), and Disabled or I need something to be safe (interpreter, mobility aid, medicine, "I cannot do that with my body. I am not refusing."). Ten situations now, each in English and Spanish, each with a line-by-line walk.
+- The Arrested card now tells you to ask every officer for a name, badge number and supervisor, what to do if you think the arrest is wrong (do not fight it on the street; fight it in court; write everything down), what to do if you are hurt, and the true answer on fighting back: going still protects your body, records protect your case, and hitting back is a charge in most states even when the arrest is illegal. The message to your people has lines for officers and injuries.
+- In jail: you can usually refuse treatment, tests or medicine you do not want, and ask for your lawyer before any evaluation of your mind.
+- The front page credits the maker and links to her site.
+- **Things you can ask for.** One list, with the words: body camera on and kept, name and badge, supervisor, how to check an officer is real through 911 dispatch, the reason, the warrant, an officer of the gender you ask for to do a search, a crisis team in place of police, disability help, interpreter, doctor, lawyer, phone call, property list. Then how to get the footage afterwards.
+- **Tell my people.** From the first Say This question: where you are held, the charge they gave, and ticks for what you need (lawyer, children, animals, medicine, bail, work, court date, inventory). It writes one short message and hands it to the phone's own Messages, Mail or share sheet, so the phone picks who gets it. It fills in what it can: the time, whether it was police or immigration (from the card you came from), "Call my lawyer" already ticked, and your location on one tap if the phone allows. We send nothing and store nothing. It cannot send by itself after you are already in a cell: that needs a server and is in the plan.
+- Every Say This list screen has an "Another language" link. Tapping it opens Google Translate with that screen's words and the phone's language. It only goes on a tap and carries public guidance, never vault contents. Machine translation of rights language can be wrong; hand-checked languages are the real fix.
 - Nothing on that screen is stored: it sits outside the vault, so there are no tick boxes to leave behind.
 - Typography: Outfit for reading and buttons, Caveat for the cat and the hand-written lines, Special Elite only for sealed and typed text. Fraunces and Figtree removed.
-- 88 tests. Not yet checked: a lawyer's review, a native Spanish reader, a real phone.
+- 90 tests. Not yet checked: a lawyer's review, a native Spanish reader, a real phone.
 
 ## 2.5.0 (2026-12-21) Say This
 

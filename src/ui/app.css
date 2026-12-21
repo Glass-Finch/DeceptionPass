@@ -166,3 +166,12 @@ details.hide label{display:flex;gap:.6rem;align-items:flex-start;color:var(--sta
 @media (min-width:760px){.top .scene{height:170px}.hero .scene{height:min(48vh,420px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .prep li{font-size:1.05rem;line-height:1.4;padding:.15rem 0 .15rem .8rem;border-left-color:var(--k5)}
+a.peek.xl{display:block;margin-top:.9rem;text-decoration:underline}
+a.act{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.tell .act{margin-top:.55rem}.say #sayTell{margin:.2rem 0 .8rem}
+.ticks{display:grid;gap:.35rem;margin:.2rem 0 .9rem}
+.tick{display:flex;gap:.7rem;align-items:center;background:var(--deep);border-radius:8px;padding:.7rem .8rem;min-height:48px;color:var(--star);font-size:1.02rem}
+.tick input{width:1.35rem;height:1.35rem;flex:none;accent-color:var(--sun)}
+.tellout{white-space:pre-wrap;font-family:var(--typed);font-size:.9rem;line-height:1.45;background:var(--paper);color:var(--ink);border-radius:4px;padding:.85rem .9rem;margin:.4rem 0 .5rem}
+.made{font-size:.82rem!important;color:var(--fog)!important;margin-top:1.4rem!important}.made a{color:var(--k8)}
+.tellout{overflow-wrap:anywhere}.tell input{max-width:100%}.say .note{overflow-wrap:anywhere}

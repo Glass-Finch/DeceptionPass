@@ -135,3 +135,22 @@ Gemini specified this room in full (schema and an ingest script). Checked agains
 - **A model writes about named people.** The script asks a model for "brutal" impact lines and a call script per vote and publishes them unreviewed.
 
 How Frank would build it instead: records only, same treatment for every politician of every party, official summaries where they exist, every number linked to its official page, a neutral call script the person fills in ("I am a constituent. I am calling about ___. I would like the member to ___."), no model-written characterisations of a named person without a human reading them first, and money and votes shown side by side without an arrow claiming one caused the other.
+
+## Added 21 December 2026, after 2.5.1
+
+Built tonight: Before you go out, Tell my people, In jail, In immigration detention, Disabled, a translate link, a maker link.
+
+Asked for and not built, with the reason:
+
+| Ask | What it needs | Frank's proposal |
+|---|---|---|
+| Message goes out by itself if you never check in | A server that holds a sealed message and a timer | Smallest honest version: you arm it before a protest, it holds one encrypted message and recipient list, sends if you do not disarm. This is the first thing in the whole project that needs a backend. |
+| Saved lawyer and contacts ready before unlock | Storage outside the vault | Option A: keep them in the phone's own Contacts under a group name and say so. Option B: a small second container sealed with a short PIN. Gemini to weigh. |
+| Sealed incident record: officers, badges, injuries, photos | Attachments in the vault | Follows sealed photo and audio attachments already on the list. |
+| Voice entry | Nothing: the keyboard microphone works in every field | The screen says so. A built-in recogniser would send audio to Apple or Google. |
+| Rate jails and police departments, with pictures | Server, accounts or proof-of-presence, moderation, a legal home | Institutions only to start. Link out to existing oversight bodies and complaint forms per state. |
+| Rate individual officers with pictures | The same, plus a real risk of wrong-person harm | Frank will not build a public photo board of named individuals. The private sealed record and the official complaint route cover the need. Maki rules on anything further. |
+| Report an officer and see who else has | A complaint writer (no server) and a reader for public misconduct records (per city or state, where published) | Build both. The writer fills internal affairs, oversight board, state AG and DOJ forms from one sealed record. The reader shows only what an official body or court has already published, with the link. That gives the pattern across people without the app deciding anyone's guilt. Frank's earlier "no" was to an unmoderated photo board, not to this. |
+| Share live police locations | Server, moderation | Still parked. |
+| More languages | Translators who know the law | Start with the five most asked for at ILRC red-card orders. |
+| Show-to-officer mode | None | Full-screen single line, high contrast, no buttons. Cheap. Next. |

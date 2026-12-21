@@ -28,10 +28,11 @@ export function splashHtml(hasVault: boolean, pad: boolean): string {
     : `<p class="pitch">Keep the receipts. Keep a fake drawer for whoever asks to look.</p>
     <p class="three">Lives on your phone, never on a server, never asks your name. Two vaults in one locked box: one for the truth, one for grocery lists.</p>`;
   const more = hasVault ? '' : `<ul class="brag"><li>Receipts that can't be gaslit.</li><li>Split your key across friends.</li><li>24 ways your phone is snitching on you.</li></ul>`;
+  const made = `<p class="made">A Glass Finch build by <a href="https://maki-lisk-maki-jurowskis-projects.vercel.app" target="_blank" rel="noopener noreferrer">King Maki Lisk</a></p>`;
   return `<div class="catrow"><span class="says" id="says" role="status"></span><button type="button" class="catbtn" id="cat" aria-label="The cat">${cat()}</button></div>${top}
     <button class="act full" id="begin">${hasVault ? 'Unlock' : 'Build my vault'}</button>
     <button class="act full ghost" id="say" style="margin-top:.6rem">Say This: your rights, out loud</button>
-    ${hasVault ? '' : '<div class="alt"><a href="#" id="haveBackup">Restore a backup</a></div>'}${more}
+    ${hasVault ? '' : '<div class="alt"><a href="#" id="haveBackup">Restore a backup</a></div>'}${more}${made}
     <details class="hide"><summary>Disguise this as a boring notepad</summary>
       <p>Flip this and it opens as a dull notes page. To get in: press and hold the word count for a second and a half, or type <code>::open</code> on its own line. It fools a glance, not a search.</p>
       <label class="fld"><input type="checkbox" id="padMode"${pad ? ' checked' : ''}> Open as a notepad from now on</label></details>`;

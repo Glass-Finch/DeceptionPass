@@ -74,3 +74,64 @@ Each person below is one face of those jobs.
 
 - As Dev, I want to see how my representatives voted and who funds them, with the proof. **Not yet**: The Receipts.
 - As Dev, I want the phone number and what to say. **Not yet.**
+
+## Added 21 December 2026, 2.5.1: rights at every step
+
+Maki's rule for this batch: these are quick, tense moments, so the app fills in what it can and asks for as little as it can.
+
+### Lupe again, before she leaves the house
+- As Lupe, I want a list of what to do before anything goes wrong: numbers on my arm, who to call, what I am carrying, cash counted. **Done**: Before you go out.
+- As Lupe, I want to know that police may lie to me and that silence beats a lie of my own. **Done.**
+
+### Marcus, in the back of the car
+- As Marcus, I want to tell my people I have been arrested, where I am, the charge and what I need, in under a minute. **Done**: Tell my people, handed to the phone's own Messages, Mail or share sheet. Time, police-or-immigration and "Call my lawyer" are filled in; location is one tap.
+- As Marcus, I want the message to go by itself if I never get my phone back. **Not yet**: needs a server and a check-in timer. See PLAN.
+- As Marcus, I want my lawyer and my people already saved so I do not pick them under pressure. **Not yet**: they would have to live outside the vault. Open question for Gemini.
+- As Marcus, I want to record names, badge numbers, supervisor and injuries. **Partly**: lines in the message. A sealed record inside the vault with photos is not built.
+- As Marcus, I want to know what to do when the arrest is wrong. **Done**: on the Arrested card.
+
+### Marcus, two days later, in jail
+- As Marcus, I want my rights inside: lawyer, silence, medical care, when I see a judge, what I can refuse. **Done**: In jail card and walk.
+
+### Ana's husband, in an immigration facility
+- As Ana's husband, I want to know what to say and what never to sign. **Done**: In immigration detention card and walk.
+- As Ana, I want to find where he is held. **Partly**: the card says to keep the A-number for the ICE locator. No link or lookup is built.
+
+### Ren, with police at the door for a welfare check
+- As Ren, I want to know I do not have to open the door, and what to ask if they take me anyway. **Done**: Welfare check, or held for mental health.
+- As Ren, I want to know what I can refuse inside. **Done**: medication without an emergency or court order; papers I do not understand.
+
+### Tia, who is Deaf and uses a wheelchair
+- As Tia, I want words for "I cannot do that with my body, I am not refusing" and to ask for an interpreter before questions. **Done**: Disabled, or I need something to be safe.
+- As Tia, I want the phone to show those lines full-screen to an officer. **Done** by the one-line walk; a dedicated "show this to the officer" mode with flashing contrast is not built.
+
+### Anyone who reads neither English nor Spanish
+- As a Vietnamese speaker, I want this in my language. **Partly**: a link opens Google Translate with the screen's words. Machine translation of rights language can be wrong. Hand-checked languages are the real answer.
+
+### The big picture, updated
+| Job | Rooms | State |
+|---|---|---|
+| Keep | Vault, receipts, shards, cover drawer | Built |
+| Know your rights | Say This: ten situations, getting ready, tell my people | Built, unreviewed by a lawyer |
+| Know where you stand | TransTrackr | Live, machine-read data |
+| Follow the money | The Receipts | Not built |
+| Find help | People Who Help | Not built |
+| Hold them to account | Sealed incident record, rating jails and departments | Not built |
+
+### More situations, added at 2 AM because the scope keeps exploding, which is the point
+- As anyone stopped, I want the words to ask for the body camera to be on and kept, a supervisor, a name and badge. **Done**: Things you can ask for.
+- As a woman alone on a dark road, I want to check the car behind me is really police. **Done**: 911 dispatch check, on the same list.
+- As a trans man about to be searched, I want to ask for an officer of the gender I name. **Done**: the words are there. Policies differ by department; a per-state note is not built.
+- As a mother whose son is in crisis, I want a crisis team, not officers. **Done**: the words and 988. A directory of local mobile crisis teams is not built.
+- As someone released the next morning, I want to request the footage before it is deleted. **Partly**: the list says what to ask for. A letter generator per state is not built.
+- As someone hurt in an arrest, I want my injuries on record. **Partly**: words on the Arrested card and a line in the message. Sealed photos in the vault are not built.
+- As someone who thinks the arrest was wrong, I want to know where to fight it. **Done**: Arrested card.
+- As a parent picked up at work, I want my children collected. **Partly**: a tick in the message. No saved plan.
+- As a teenager stopped at school, I want rights written for a minor. **Not yet.**
+- As someone at an airport or border crossing, I want the rules there, which are different. **Not yet.**
+- As a tenant with a landlord and a deputy at the door, I want eviction-day rights. **Not yet.**
+- As someone served a protection order or trying to get one, I want the steps. **Not yet.**
+- As a driver, I want the rules on breath and field sobriety tests in my state. **Not yet**: differs by state, needs a lawyer.
+- As a witness filming, I want what to do with the video afterwards. **Partly**: protest card. Sealed upload is not built.
+- As a person leaving jail with nothing, I want a ride, my property back and my next court date. **Not yet**: belongs in People Who Help.
+- As Maki, who was harmed by specific officers, I want to report them and find out whether I am the only one. **Partly**: where to file is on the Things you can ask for list. Next: a complaint writer that fills the form from the sealed incident record, and a look-up of complaints and discipline already on the public record for a badge number. Maki: "There needs to be accountability."

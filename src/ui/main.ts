@@ -5,7 +5,7 @@ import './app.css';
 import { loadBlob, storeBlob, loadDraw, storeDraw } from '../store/kv';
 import { CARDS, DRAW, fold, phraseFrom, weakness, thin, thinDraw, packDraw, unpackDraw } from '../core/deck';
 import { splashHtml, disguised, setDisguised, CAT_SAYS } from './splash';
-import { whereHtml, whoHtml, allHtml, prepHtml, sayHtml, walkHtml, route, cardAt, SAY, WALK, type Lang, type Place, type Who } from './saythis';
+import { whereHtml, whoHtml, allHtml, prepHtml, translateUrl, tellHtml, tellText, smsUrl, mailUrl, TELL, DIRECT, sayHtml, walkHtml, route, cardAt, SAY, WALK, type Lang, type Place, type Who } from './saythis';
 import { mountCover, coverStill } from './cover';
 import { scene } from './scene';
 import { TRIAGE, TRIAGE_IDS } from './triage';
@@ -478,19 +478,48 @@ async function boot() {
  * Say This. Reachable before unlocking: nobody types five memories with lights in the mirror.
  * It asks one thing at a time (where are you, who is it), then gives one line at a time.
  */
-type SayAt = { v: 'where' } | { v: 'who'; place: Place } | { v: 'all' } | { v: 'prep' } | { v: 'card'; at: number } | { v: 'walk'; at: number; step: number };
+type SayAt = { v: 'where' } | { v: 'who'; place: Place } | { v: 'all' } | { v: 'prep' } | { v: 'ask' } | { v: 'tell'; ice?: boolean } | { v: 'card'; at: number } | { v: 'walk'; at: number; step: number };
 function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en', at: SayAt = { v: 'where' }) {
   const go = (to: SayAt, l: Lang = lang) => showSay(back, l, to);
   const on = (id: string, fn: () => void) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   const each = (sel: string, fn: (b: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach((b) => (b.onclick = () => fn(b)));
   if (at.v === 'where') {
     lockShell(whereHtml(lang));
-    each('[data-place]', (b) => { const place = b.dataset.place as Place; place === 'custody' ? go({ v: 'walk', at: cardAt(lang, route(place, 'police')), step: 0 }) : go({ v: 'who', place }); });
+    each('[data-place]', (b) => { const place = b.dataset.place as Place; DIRECT.includes(place) ? go({ v: 'walk', at: cardAt(lang, route(place, 'police')), step: 0 }) : go({ v: 'who', place }); });
     on('sayAll', () => go({ v: 'all' }));
     on('sayPrep', () => go({ v: 'prep' }));
+    on('sayAsk', () => go({ v: 'ask' }));
+    on('sayTell', () => go({ v: 'tell' }));
   } else if (at.v === 'who') {
     lockShell(whoHtml(lang));
     each('[data-who]', (b) => go({ v: 'walk', at: cardAt(lang, route(at.place, b.dataset.who as Who)), step: 0 }));
+  } else if (at.v === 'tell') {
+    // Nothing here is stored or sent by us: the message is handed to the phone's own Messages, Mail or share sheet.
+    lockShell(tellHtml(lang));
+    const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+    const when = new Date().toLocaleString(lang, { hour: 'numeric', minute: '2-digit', month: 'short', day: 'numeric' });   // filled in for them: nobody types the time in handcuffs
+    const draw = () => {
+      const needs = [...root.querySelectorAll<HTMLInputElement>('[data-need]')].filter((c) => c.checked).map((c) => +c.dataset.need!);
+      const text = tellText(lang, { where: val('tellWhere'), charge: val('tellCharge'), needs, other: val('tellOther'), ice: at.ice, when, officer: val('tellOfficer'), hurt: val('tellHurt') });
+      $('tellOut').textContent = text;
+      ($('tellSms') as HTMLAnchorElement).href = smsUrl(text); ($('tellMail') as HTMLAnchorElement).href = mailUrl(lang, text);
+      return text;
+    };
+    root.querySelectorAll('.tell input').forEach((i) => i.addEventListener('input', draw)); draw();
+    on('tellLoc', () => {   // asks the phone, once, on a tap; the answer goes into the message and nowhere else
+      const b = $('tellLoc'); b.textContent = TELL[lang].locWait;
+      const no = () => { b.textContent = TELL[lang].locNo; };
+      if (!navigator.geolocation) return no();
+      navigator.geolocation.getCurrentPosition((g) => {
+        const ll = `${g.coords.latitude.toFixed(5)},${g.coords.longitude.toFixed(5)}`;
+        ($('tellWhere') as HTMLInputElement).value = `${ll} https://maps.google.com/?q=${ll}`; b.textContent = TELL[lang].loc; draw();
+      }, no, { enableHighAccuracy: true, timeout: 10000 });
+    });
+    const share = $('tellShare');
+    if (typeof navigator.share === 'function') { share.hidden = false; share.onclick = () => void navigator.share({ text: draw() }).catch(() => {}); }
+    on('tellCopy', () => void navigator.clipboard?.writeText(draw()).then(() => { $('tellCopy').textContent = TELL[lang].copied; }).catch(() => {}));
+  } else if (at.v === 'ask') {
+    lockShell(prepHtml(lang, 'ask'));
   } else if (at.v === 'prep') {
     lockShell(prepHtml(lang));
   } else if (at.v === 'all') {
@@ -499,6 +528,7 @@ function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase(
   } else if (at.v === 'card') {
     lockShell(sayHtml(lang, at.at));
     on('sayWalk', () => go({ v: 'walk', at: at.at, step: 0 }));
+    on('sayTell', () => go({ v: 'tell', ice: ['ice', 'detention'].includes(SAY[lang][at.at].id) }));
   } else {
     lockShell(walkHtml(lang, at.at, at.step));
     const n = WALK[lang][SAY[lang][at.at].id].length;
@@ -509,6 +539,8 @@ function showSay(back: () => void, lang: Lang = navigator.language?.toLowerCase(
   on('sayLang', () => go(at, lang === 'en' ? 'es' : 'en'));
   on('sayOver', () => go({ v: 'where' }));
   on('sayBack', back);
+  const xl = document.getElementById('sayXl') as HTMLAnchorElement | null;   // the words are public guidance, not vault contents
+  if (xl) xl.href = translateUrl(lang, [...root.querySelectorAll('.say h2,.say li,.say .note,.say .choice')].map((e) => (e.textContent ?? '').trim()).join('\n'), navigator.language);
   root.querySelector('.gate')?.classList.add('urgent');   // the picture shrinks: the words are what matter here
   window.scrollTo(0, 0);
 }

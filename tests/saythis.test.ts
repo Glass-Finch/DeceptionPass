@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { SAY, WALK, sayHtml, walkHtml, whereHtml, whoHtml, route, cardAt, PREP, prepHtml } from '../src/ui/saythis';
+import { SAY, WALK, sayHtml, walkHtml, whereHtml, whoHtml, route, cardAt, PREP, ASK, prepHtml, translateUrl, TELL, tellText, tellHtml, smsUrl, mailUrl } from '../src/ui/saythis';
 
 describe('Say This', () => {
   it('has the same cards in both languages, in the same order', () => {
     expect(SAY.es.map((c) => c.id)).toEqual(SAY.en.map((c) => c.id));
-    expect(SAY.en.length).toBe(6);
+    expect(SAY.en.length).toBe(10);
   });
   it('every card gives something to say, something to do and something not to do', () => {
     for (const lang of ['en', 'es'] as const) for (const c of SAY[lang]) {
@@ -33,8 +33,9 @@ describe('Say This', () => {
     expect(route('custody', 'unsure')).toBe('arrest');
     expect(route('street', 'police')).toBe('street'); expect(route('street', 'ice')).toBe('ice'); expect(route('car', 'unsure')).toBe('car');
     expect(route('door', 'ice')).toBe('door'); expect(route('protest', 'police')).toBe('protest');
-    for (const p of ['street', 'car', 'door', 'protest', 'custody'] as const) for (const w of ['police', 'ice', 'unsure'] as const) for (const l of ['en', 'es'] as const) expect(cardAt(l, route(p, w))).toBeGreaterThanOrEqual(0);
-    expect(whereHtml('en').match(/data-place=/g)!.length).toBe(5); expect(whoHtml('es')).toContain('Agentes de inmigración');
+    expect(route('jail', 'ice')).toBe('jail'); expect(route('detention', 'unsure')).toBe('detention'); expect(route('access', 'police')).toBe('access');
+    for (const p of ['street', 'car', 'door', 'protest', 'custody', 'jail', 'detention', 'hold', 'access'] as const) for (const w of ['police', 'ice', 'unsure'] as const) for (const l of ['en', 'es'] as const) expect(cardAt(l, route(p, w))).toBeGreaterThanOrEqual(0);
+    expect(whereHtml('en').match(/data-place=/g)!.length).toBe(9); expect(route('hold', 'police')).toBe('hold'); expect(whoHtml('es')).toContain('Agentes de inmigración');
   });
   it('renders with the page language set and escapes its text', () => {
     expect(sayHtml('es', 2)).toContain('lang="es"');
@@ -44,7 +45,27 @@ describe('Say This', () => {
   it('has a getting-ready list of the same length in both languages, reachable from the first question', () => {
     expect(PREP.es.items.length).toBe(PREP.en.items.length);
     expect(PREP.en.items.length).toBeGreaterThanOrEqual(10);
+    expect(ASK.es.items.length).toBe(ASK.en.items.length); expect(ASK.en.items.join(' ')).toMatch(/body camera/); expect(ASK.en.items.join(' ')).toMatch(/crisis team/);
+    expect(prepHtml('en', 'ask')).toContain(ASK.en.title); expect(whereHtml('es')).toContain('id="sayAsk"');
     expect(PREP.en.items.join(' ')).toMatch(/cash/); expect(PREP.en.items.join(' ')).toMatch(/Admit nothing/);
     for (const lang of ['en', 'es'] as const) { expect(whereHtml(lang)).toContain('id="sayPrep"'); expect(prepHtml(lang)).toContain(PREP[lang].title); expect(prepHtml(lang)).not.toMatch(/<input/); }
+  });
+  it('builds a translator link that carries the words and the phone language, and never fires by itself', () => {
+    const u = new URL(translateUrl('en', 'I want a lawyer.', 'vi-VN'));
+    expect(u.host).toBe('translate.google.com'); expect(u.searchParams.get('tl')).toBe('vi'); expect(u.searchParams.get('text')).toBe('I want a lawyer.');
+    expect(new URL(translateUrl('es', 'x', 'es-MX')).searchParams.get('tl')).toBe('auto');
+    expect(prepHtml('en')).toMatch(/<a class="peek xl"[^>]*rel="noopener noreferrer"/);
+  });
+  it('writes the arrest message from what was filled in, and leaves out what was not', () => {
+    expect(TELL.es.needs.length).toBe(TELL.en.needs.length);
+    const full = tellText('en', { where: 'County jail', charge: 'none given', needs: [0, 2], other: 'bring my glasses' });
+    expect(full).toBe('I have been arrested. I am OK.\nWhere I am: County jail\nCharge they gave: none given\nWhat I need from you: Call my lawyer; Feed my animals; bring my glasses\nDo not ask me what happened on the phone. Jail calls are recorded.');
+    expect(tellText('es', { where: ' ', charge: '', needs: [], other: '' })).toBe('Me arrestaron. Estoy bien.\nNo me pregunte por teléfono qué pasó. Las llamadas de la cárcel se graban.');
+    expect(tellText('en', { where: '', charge: '', needs: [], other: '', ice: true, when: '2:07 AM' })).toBe('Immigration agents have detained me. I am OK.\nWritten at: 2:07 AM\nDo not ask me what happened on the phone. Jail calls are recorded.');
+    expect(tellHtml('en')).toMatch(/id="tellNeed0" data-need="0" checked/); expect(sayHtml('en', 3)).toContain('id="sayTell"');
+    expect(tellText('en', { where: '', charge: '', needs: [], other: '', officer: 'Badge 1234', hurt: 'left wrist' })).toContain('Officers: Badge 1234\nI am hurt: left wrist');
+    expect(SAY.en[3].say).toContain('What is your name and badge number?'); expect(SAY.en[3].know).toMatch(/fight it in court/);
+    expect(smsUrl('a b&c')).toBe('sms:?&body=a%20b%26c'); expect(mailUrl('en', 'x')).toMatch(/^mailto:\?subject=I%20have%20been%20arrested&body=x$/);
+    expect(tellHtml('en')).not.toMatch(/name=|action=|<form/);
   });
 });
