@@ -175,3 +175,4 @@ a.act{display:block;text-align:center;text-decoration:none;box-sizing:border-box
 .tellout{white-space:pre-wrap;font-family:var(--typed);font-size:.9rem;line-height:1.45;background:var(--paper);color:var(--ink);border-radius:4px;padding:.85rem .9rem;margin:.4rem 0 .5rem}
 .made{font-size:.82rem!important;color:var(--fog)!important;margin-top:1.4rem!important}.made a{color:var(--k8)}
 .tellout{overflow-wrap:anywhere}.tell input{max-width:100%}.say .note{overflow-wrap:anywhere}
+.lockcard .tick input[type=checkbox]{width:1.35rem;height:1.35rem;margin:0}.tick span{min-width:0}
