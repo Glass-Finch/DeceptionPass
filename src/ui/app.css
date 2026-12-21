@@ -176,3 +176,8 @@ a.act{display:block;text-align:center;text-decoration:none;box-sizing:border-box
 .made{font-size:.82rem!important;color:var(--fog)!important;margin-top:1.4rem!important}.made a{color:var(--k8)}
 .tellout{overflow-wrap:anywhere}.tell input{max-width:100%}.say .note{overflow-wrap:anywhere}
 .lockcard .tick input[type=checkbox]{width:1.35rem;height:1.35rem;margin:0}.tick span{min-width:0}
+.drawer{margin:.7rem 0 0;border-top:1px solid rgba(237,237,252,.14);padding-top:.5rem}
+.drawer summary{cursor:pointer;color:var(--sun);font-weight:700;font-size:1.02rem;padding:.55rem 0;min-height:44px;display:flex;align-items:center}
+.drawer .choices{margin-top:.4rem}.drawer .choice{font-size:1.15rem;min-height:56px;padding:.8rem .9rem}
+.xlrow{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin-top:.9rem}.xlrow .peek,.xlrow a.peek.xl{margin:0;display:inline-block}
+.showbig{position:fixed;inset:0;z-index:999;background:#ffd400;color:#000;display:grid;place-items:center;text-align:center;padding:max(6vw,env(safe-area-inset-top,0px)) 6vw;font-family:var(--show);font-weight:800;letter-spacing:-.035em;line-height:1.02;font-size:clamp(2.6rem,15vw,7rem);text-wrap:balance;overflow-wrap:anywhere;cursor:pointer}

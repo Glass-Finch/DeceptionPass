@@ -154,3 +154,21 @@ Asked for and not built, with the reason:
 | Share live police locations | Server, moderation | Still parked. |
 | More languages | Translators who know the law | Start with the five most asked for at ILRC red-card orders. |
 | Show-to-officer mode | None | Full-screen single line, high contrast, no buttons. Cheap. Next. |
+
+## Gemini's rulings, 21 December 2026, and the order of work from here
+
+Gemini agreed with Frank on silence over lying, on the fighting-back text, and on a complaint writer plus a reader of official misconduct records in place of a photo board. It agreed with every correction Frank made to its Receipts script.
+
+Rulings taken: contacts live in the phone's own Contacts and lock-screen emergency card, not in a second container. No server in this project, ever; a check-in relay, if Maki wants one, is a separate Glass Finch project that holds only a sealed message and a timer. No words in a translator address. Show-to-officer mode: built.
+
+Cut: live police-location sharing (link to local rapid-response hotlines instead), photo rating boards, built-in voice entry. Parked for state lawyers: sobriety-test rules, minors at school, protection orders (link to WomensLaw.org and state ACLU chapters).
+
+| Version | What |
+|---|---|
+| 2.5.2 | Done: the list above. |
+| 2.6.0 | A real iPhone run. An offline service worker and manifest so Say This opens with no signal. Two cards: airports and borders, eviction day. |
+| 2.7.0 | Sealed photo and audio receipts. |
+| 2.8.0 | Hybrid Deck v2 and the complaint writer. |
+| 2.9.0 | The Receipts, records only. |
+
+One ruling is Maki's alone. Gemini points out that the front page links to her site, which carries her name, work history and handles, and that the link ties her personally to a tool about abuse, immigration and police. She asked for the link. It stays until she says otherwise; the other choice is the Glass Finch GitHub page.

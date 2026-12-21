@@ -2,6 +2,21 @@
 
 Newest first. Each entry says what changed for the person using it, then what was checked.
 
+## 2.5.2 (2026-12-21) Gemini's third review
+
+Gemini read every card as a hostile lawyer, checked the Spanish, and found three bugs. Frank checked each claim against the code before changing anything. All three bugs were real.
+
+- **First question, cut down.** Five big choices (street, car, door, being arrested, protest), then "Tell my people," then two drawers: "Already inside, or a special situation" and "Get ready, and reference." It was nine buttons and five links.
+- **Tell my people in thirty seconds.** The message and the send button are now at the top. The phone's share sheet leads where the phone has one, because `sms:` links misbehave on some Android apps. Where, charge and four ticks sit under it; officers, injuries and the rest are in a drawer.
+- **Show this to the officer.** On every walk step: one line, whole screen, black on yellow, screen kept awake. Tap to close. For a car window, a door, or when your voice will not come.
+- **Fixed:** the door and protest choices no longer ask "Who is it?" when the answer changes nothing. Switching language on the message screen no longer wipes what you typed (kept in memory only, cleared when you leave). The walk screens now have a language switch.
+- **Translate, made private.** The link no longer puts the screen's words into a web address. There is a "Copy this screen" button and a plain link to the translator.
+- **Law, tightened:** name only "if you are being detained"; never hand over a foreign passport or consular ID; the phone call may wait until booking; what a judge's arrest warrant and search warrant each allow at the door; holds are "often 24 to 72 hours, and up to five days in some states"; refusals in jail except court orders and routine intake screenings; what the rules say about who searches you; some 988 centres still send police, and a line that does not.
+- **Spanish, corrected:** "¿Puedo irme?", "No me estoy resistiendo", "Tengo lesiones", "¿Me están deteniendo?", and the English term in brackets where a nurse or officer will only recognise the English.
+- **Getting ready:** the iPhone five-press that shuts off face and fingerprint unlock, and saving your lawyer and people in the phone's own Contacts and lock-screen emergency card. Gemini's ruling: that beats a second container behind a short PIN.
+- Not done from Gemini's list: the two new cards (airports and borders, eviction day), the real iPhone run and the offline service worker. Those are 2.6.0.
+- 92 tests. Still unread by a lawyer or a native Spanish speaker. Gemini is a model, the same as Frank.
+
 ## 2.5.1 (2026-12-21)
 
 - Say This gains "Before you go out": a getting-ready list reached from the first question, in English and Spanish. Numbers on your arm, a list of who to call, an inventory of what you carry (photographed and sent to someone you trust), cash with a known amount, what to leave at home, admit nothing, police may lie to you, give nothing you do not have to, one crime at a time, and what to ask for when property is taken. The list is Maki's, from her own losses at booking.
