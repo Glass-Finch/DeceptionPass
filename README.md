@@ -49,3 +49,7 @@ Checked in Chromium at phone size against the production build: see CHANGELOG.md
 **Not checked:** a real iPhone, Safari, Firefox, Android; the model endpoints against live keys.
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/HOLES.md](docs/HOLES.md). Who it does and does not stop: [THREAT-MODEL.md](THREAT-MODEL.md).
+
+## Source
+
+This repository, [Glass-Finch/DeceptionPass](https://github.com/Glass-Finch/DeceptionPass), is the home of the code. Every push to `main` builds and deploys the site.
