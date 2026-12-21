@@ -94,7 +94,13 @@ below come from Frank's own knowledge unless a link was checked today; every one
 - **Built from:** Maki's `starwoven-site` (five models and a weaver), and the model plumbing this app already has.
 - **Risk:** every remote model sees the question. Default has to be a model on the device, or a plain warning and a choice each time. What is asked and answered stays in the vault.
 
-### 6. Picture keys (memes, reaction GIFs, her own photos)
+### 6. People Who Help (the underground railroad, and lasagna)
+- **Gets:** a short, offline list of people who simply help, by need: a hot meal (Lasagna Love), anything local (211), free stuff nearby (Buy Nothing groups, Little Free Pantry), a way out of a hostile state or country for LGBTQ people (Rainbow Railroad, A Place for Marsha), travel for care (Elevated Access volunteer pilots, practical-support funds), small cash for trans people (Trans Lifeline microgrants), a bed tonight (the domestic violence hotline routes to shelters), mutual aid groups by city.
+- **Pairing:** Maki wants people matched with someone who will drive them, house them or hide them. Frank's view: point to groups that already vet their hosts and drivers, and do not build our own matching yet. A stranger-matching service is exactly where an abuser or a predator signs up as a helper, and vetting is the whole job. If Deception Pass ever does pairing, it starts with her own people: the shard holders she already trusts get a second role.
+- **Built from:** each organisation's own public page. No account, no referral tracking, links only.
+- **Risk:** a dead link on the worst day. Every entry needs a checked-on date.
+
+### 7. Picture keys (memes, reaction GIFs, her own photos)
 See "The memory question" above.
 
 ## What to do first, Frank's proposal
