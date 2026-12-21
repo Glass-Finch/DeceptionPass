@@ -2,10 +2,10 @@
 
 A Glass Finch build by Maki. A locked place on your own phone for the things you may need to prove later. No account, no server, nothing sent anywhere. MIT licence.
 
-## What it does (2.5.0)
+## What it does (2.5.2)
 
 - **Opens on a splash page** that says what this is and walks a new or returning person in. A plain notes-page disguise ("Scratchpad") is a switch on that page, off by default.
-- **Say This.** Rights cards for a stop, a knock, a protest or an arrest: one question at a time, then one line at a time, English and Spanish, no unlock needed.
+- **Say This.** Rights cards for a stop, a car stop, a knock at the door, an arrest, ICE, a protest, jail, immigration detention, a mental-health hold and an access need. One question at a time, then one line at a time, in English and Spanish, with no unlock needed. A big yellow screen shows a line to an officer. It also has a getting-ready list for before anything happens, a list of things you can ask for, and a message to your people that fills in the time and place and opens in your own texts or email. Nothing is sent unless you send it.
 - **The deck.** You draw 5 of 24 question cards in an order. Each asks for a real memory and its sensory detail; your answers, lowercased, are the passphrase. A freehand passphrase is still allowed.
 - **Two vaults in one file.** One fixed 4 MiB container in IndexedDB. The same five cards with different answers open a second, separate vault. Nothing in the file shows whether it exists.
 - **Key hardening.** Argon2id (64 MiB x 3 where the device can take it, lower rungs if not), BLAKE3 key splitter, AES-256-GCM.
