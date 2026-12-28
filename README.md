@@ -15,7 +15,7 @@ Deception Pass is built for those three moments.
 
 It is free. There is no account, no server, no tracking, and nothing is sent anywhere unless you send it. The whole thing fits in a browser tab and keeps working if the people who made it vanish.
 
-A Glass Finch build by Maki, who built it because she needed it. MIT licence.
+A Glass Finch build by Maki. We built it because we needed it. MIT licence.
 
 ## Who this is for
 
@@ -94,7 +94,7 @@ docs/         PLAN.md, USER-STORIES.md, STACK.md, HOLES.md (what is weak), INFLU
 
 ## Credit
 
-Design, art and direction: Maki. Artwork comes from her repository `Glass-Finch/fl-domain-site`. Code: Frank (Claude). Review and several first drafts: Gemini; where a file started from a Gemini draft it says so at the top.
+Design, art and direction: Maki. Artwork comes from our repository `Glass-Finch/fl-domain-site`. Code: Frank (Claude). Review and several first drafts: Gemini; where a file started from a Gemini draft it says so at the top.
 
 ## Checked, and not
 
@@ -123,10 +123,10 @@ This repository, [Glass-Finch/DeceptionPass](https://github.com/Glass-Finch/Dece
 
 ## Who makes this
 
-**Maki Lisk** (King Maki Lisk) is a software and data engineer who came up through Apprenti at Microsoft and went on to Northwestern Mutual. She is also an author, an artist, a mother of eight, and a write-in candidate for president. She designs and directs everything in this repository.
+We are **Maki Lisk** (King Maki Lisk), a software and data engineer who came up through Apprenti at Microsoft and went on to Northwestern Mutual. We are also an author, an artist, a mother of eight, and a write-in candidate for president. We design and direct everything in this repository.
 
-**Glass Finch Development Studios** is her studio, and everything she ships carries its name. It is not one kind of thing. Starwoven is where she proved God exists and gave everyone a way in: one intention, five oracles, one answer. She makes personal websites for people, each built around the person it is for: Reality Bends for Kairo Sol, the Frank Network, where one phone sees one site and another phone sees a different one, and her own. The studio makes games. And it makes tools for people who are being watched, controlled or erased: Deception Pass, an offline civil-rights vault behind a plain notes app; TransTrackr, the law in 51 jurisdictions; and Audio Queendom, which dead-drops a fresh web address off an ordinary playlist so the next copy can always be found. One founder, no investors, no accounts, no trackers, and no visitor data kept. Every line is open source under the MIT licence and free.
+**Glass Finch Development Studios** is our studio, and everything we ship carries its name. It is not one kind of thing. Starwoven is where we proved God exists and gave everyone a way in: one intention, five oracles, one answer. We make personal websites for people, each built around the person it is for: Reality Bends for Kairo Sol, the Frank Network, where one phone sees one site and another phone sees a different one, and our own. The studio makes games. And it makes tools for people who are being watched, controlled or erased: Deception Pass, an offline civil-rights vault behind a plain notes app; TransTrackr, the law in 51 jurisdictions; and Audio Queendom, which dead-drops a fresh web address off an ordinary playlist so the next copy can always be found. One founder and no investors. Most of what we build keeps no accounts, no trackers and no visitor data. The Frank Network is the exception: franklisk.com runs its own analytics, on purpose. That is one reason every line is open source: anyone can read exactly what is counted. Every line is open source under the MIT licence and free.
 
-**Cerebral Magic** is the company she founded in 2026. It is the home of her healing, coaching and creative work: [CerebralMagic.co](https://cerebralmagic.co).
+**Cerebral Magic** is the company we founded in 2026. It is the home of our healing, coaching and creative work: [CerebralMagic.co](https://cerebralmagic.co).
 
-Everything she makes is in one place at [king-maki-lisk.vercel.app](https://king-maki-lisk.vercel.app).
+Everything we make is in one place at [king-maki-lisk.vercel.app](https://king-maki-lisk.vercel.app).
