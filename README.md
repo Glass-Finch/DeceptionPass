@@ -103,16 +103,6 @@ Checked in Chromium at phone size against the production build: see CHANGELOG.md
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md). What is still weak: [docs/HOLES.md](docs/HOLES.md). Who it does and does not stop: [THREAT-MODEL.md](THREAT-MODEL.md).
 
-## The family
-
-Deception Pass is the hardest case of one idea that runs through a small family of tools: your data is yours, and nothing should sit between you and the people looking for you.
-
-| Project | What it does | Why it belongs here |
-| --- | --- | --- |
-| **[King Maki Lisk](https://github.com/makijurowski/KingMakiLisk)** | The hub. One page that links to everything and answers to nobody. | The front door. This tool is the room where the principle gets tested under pressure. |
-| **[image-password](https://github.com/Glass-Finch/image-password)** | A gate you pass by recognising pictures only the invited would know. | Where "memories are the key" first learned to walk, before it had to protect anyone. |
-| **[TransTrackr](https://github.com/Glass-Finch/transtrackr)** | A map of the state laws that decide whether trans people are safe where they stand. | The sibling that tells you where the ground is solid, while this one hides what you carry. |
-
 ## Contributing and house docs
 
 Before you touch anything, read [THREAT-MODEL.md](THREAT-MODEL.md) and [docs/HOLES.md](docs/HOLES.md). This is a tool for people in danger, so the rules are stricter here than anywhere else in the family: [CONTRIBUTING.md](CONTRIBUTING.md) says how to help without making it worse, [CODE-STYLE.md](CODE-STYLE.md) covers the invariants you must not break (the two-vault container, the strict CSP, no external requests), [BRAND-KIT.md](BRAND-KIT.md) is the look, and [STYLE-GUIDE.md](STYLE-GUIDE.md) says why this README stays plain and grave while the rest of the family gets to be funny.
@@ -125,9 +115,7 @@ This repository, [Glass-Finch/DeceptionPass](https://github.com/Glass-Finch/Dece
 
 We are **Maki Lisk** (King Maki Lisk), a software and data engineer who came up through Apprenti at Microsoft and went on to Northwestern Mutual. We are also an author, an artist, a mother of eight, and a write-in candidate for president. We design and direct everything in this repository.
 
-**Glass Finch Development Studios** is our studio, and everything we ship carries its name. It is not one kind of thing. Starwoven is where we proved God exists and gave everyone a way in: one intention, five oracles, one answer. We make personal websites for people, each built around the person it is for: Reality Bends for Kairo Sol, the Frank Network, where one phone sees one site and another phone sees a different one, and our own. The studio makes games. And it makes tools for people who are being watched, controlled or erased: Deception Pass, an offline civil-rights vault behind a plain notes app; TransTrackr, the law in 51 jurisdictions; and Audio Queendom, which dead-drops a fresh web address off an ordinary playlist so the next copy can always be found. One founder and no investors. Most of what we build keeps no accounts, no trackers and no visitor data. The Frank Network is the exception: franklisk.com runs its own analytics, on purpose. That is one reason every line is open source: anyone can read exactly what is counted. Every line is open source under the MIT licence and free.
-
-**Cerebral Magic** is the company we founded in 2026. It is the home of our healing, coaching and creative work: [CerebralMagic.co](https://cerebralmagic.co).
+Glass Finch Development Studios and Cerebral Magic are ours too. Who we are, and how everything we build fits together, is told once, on [the King Maki Lisk README](https://github.com/makijurowski/KingMakiLisk#the-family).
 
 <!-- The same footer closes every README we have. -->
 ---
