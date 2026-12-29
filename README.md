@@ -4,6 +4,10 @@
 
 **Live at [deception-pass.vercel.app](https://deception-pass.vercel.app/).** Open it once and it keeps working offline, with no account and nothing to install.
 
+<p align="center">
+  <a href="https://deception-pass.vercel.app"><img src="docs/site/deception-pass.webp" alt="Deception Pass on two phones: the bridge at night, and Say This, which asks where you are right now" width="640"></a>
+</p>
+
 When there is a flashlight in your face, you do not get to look anything up. When someone makes you unlock your phone, you do not get to say no. When you finally tell someone what happened, the first thing they ask is whether you can prove it.
 
 Deception Pass is built for those three moments.
